@@ -1,0 +1,21 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { queryClient, sessionQuery } from './lib/query'
+import { ApiError } from './lib/api'
+
+export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/auth', component: () => import('./views/AuthView.vue') },
+    { path: '/', component: () => import('./views/BoardsView.vue') },
+    { path: '/boards/:boardId', component: () => import('./views/BoardView.vue') },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
+})
+router.beforeEach(async (to) => {
+  try {
+    await queryClient.ensureQueryData(sessionQuery)
+    if (to.path === '/auth') return '/'
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401 && to.path !== '/auth') return '/auth'
+  }
+})

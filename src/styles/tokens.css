@@ -1,0 +1,43 @@
+/* Neutral working surfaces; the accent marks selection and connection only. */
+:root {
+  color-scheme: dark;
+  --surface-sidebar: #111314;
+  --surface-page: #181a1b;
+  --surface-panel: #1d2021;
+  --surface-card: #222526;
+  --surface-raised: #2a2e2f;
+  --surface-hover: #303536;
+  --text-primary: #edf0ed;
+  --text-secondary: #b7bfb9;
+  --text-muted: #959e97;
+  --line: #ffffff12;
+  --line-strong: #ffffff20;
+  --accent: #91b79d;
+  --accent-surface: #233029;
+  --negative: #eeaaa3;
+  --negative-surface: #332426;
+  --warning: #ddc590;
+  --warning-surface: #302c23;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --sidebar-width: 248px;
+  --page-gutter: 32px;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-enter: 180ms;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --sidebar-width: 224px;
+    --page-gutter: 24px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --page-gutter: 20px;
+  }
+}
