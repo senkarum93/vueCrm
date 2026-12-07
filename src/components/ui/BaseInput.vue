@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+
 const props = defineProps<{ modelValue?: string | null; multiline?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const model = computed({

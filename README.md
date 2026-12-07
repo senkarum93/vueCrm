@@ -91,11 +91,16 @@ src/
 
 ESLint проверяет JavaScript, TypeScript, Vue SFC, сервер и тесты. Используются recommended-правила JavaScript, TypeScript и Vue. Prettier отвечает за форматирование; `eslint-config-prettier` отключает конфликтующие правила. Конфигурации EditorConfig и VS Code задают одинаковые отступы, окончания строк и форматирование при сохранении.
 
+Импорты проверяются через `eslint-plugin-import` и TypeScript resolver (включая `.vue` и серверные импорты `.js`, указывающие на `.ts`). Небольшое правило `project/no-unresolved-type-imports` дополнительно проверяет `import type` и `export type`: стандартный `import/no-unresolved` пропускает такие объявления. Это покрывает ошибочный относительный путь к `shared/types` прямо в ESLint.
+
+`simple-import-sort/imports` автоматически сортирует группы импортов и имена внутри них; `import/first` держит импорты в начале файла, `import/newline-after-import` требует пустую строку перед кодом. Эти правила исправляет ESLint, а не Prettier. При ручном сохранении файла в VS Code запускаются ESLint-исправления и Prettier; встроенный Organize Imports отключён, чтобы два сортировщика не конкурировали.
+
 ESLint 9 и TypeScript ESLint/parser `~8.55.0` выбраны для поддержки Node 22.12. Перед переходом TypeScript ESLint на 8.56+ обнови Node как минимум до 22.13: более новые версии используют `eslint-visitor-keys` 5 с повышенными требованиями к Node.
 
 ```sh
 npm run lint          # Только проверка, предупреждения тоже считаются ошибкой
 npm run lint:fix      # Исправимые замечания ESLint
+npm run fix           # Автофикс ESLint, затем Prettier
 npm run format       # Форматирование Prettier
 npm run format:check # Проверка без перезаписи
 npm run check        # lint + форматирование + TypeScript + Vitest

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
+
 import { z } from 'zod'
+
 import { authSchema } from '../../shared/schemas.js'
 import type { User } from '../../shared/types.js'
 import { fail } from '../http/errors.js'

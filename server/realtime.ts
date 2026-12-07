@@ -1,9 +1,11 @@
 import type { Server as HttpServer } from 'node:http'
+
 import { Server } from 'socket.io'
 import { z } from 'zod'
+
 import type { SessionService } from './auth/sessions.js'
-import type { Permissions } from './permissions.js'
 import type { createOriginPolicy } from './http/middleware.js'
+import type { Permissions } from './permissions.js'
 
 const boardRoom = (id: string) => `board:${id}`
 

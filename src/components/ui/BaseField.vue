@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+
 import BaseInput from './BaseInput.vue'
+
 defineOptions({ inheritAttrs: false })
 defineProps<{ label: string; error?: string; multiline?: boolean }>()
 const model = defineModel<string | null>({ default: '' })

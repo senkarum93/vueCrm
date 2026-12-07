@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "npm run lint -- --fix",
+    "fix": "npm run lint:fix && npm run format",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
   },
   "dependencies": {
@@ -51,6 +52,9 @@
     "concurrently": "^9.1.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-simple-import-sort": "14.0.0",
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
     "jsdom": "^26.0.0",

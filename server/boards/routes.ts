@@ -1,4 +1,5 @@
 import { Router } from 'express'
+
 import { authenticatedUser } from '../http/middleware.js'
 import type { BoardService } from './service.js'
 

@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import BaseSelect from '../components/ui/BaseSelect.vue'
-import BaseInput from '../components/ui/BaseInput.vue'
+import { useQuery } from '@tanstack/vue-query'
+import { KanbanSquare, Plus, RefreshCw, Search, Settings2, Users, X } from 'lucide-vue-next'
+import { computed, provide, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import type { BoardDetail, Card } from '../../shared/types'
+import { canEdit, canManage, roleNames } from '../../shared/types'
+import BoardColumn from '../components/board/BoardColumn.vue'
+import BoardSettings from '../components/board/BoardSettings.vue'
+import CardModal from '../components/board/CardModal.vue'
 import BaseAvatar from '../components/ui/BaseAvatar.vue'
 import BaseBadge from '../components/ui/BaseBadge.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
-import { computed, provide, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import { Settings2, Plus, Search, X, RefreshCw, KanbanSquare, Users } from 'lucide-vue-next'
-import type { BoardDetail, Card, Column } from '../../shared/types'
-import { canEdit, canManage, roleNames } from '../../shared/types'
+import BaseInput from '../components/ui/BaseInput.vue'
+import BaseSelect from '../components/ui/BaseSelect.vue'
+import { useBoardActions } from '../composables/useBoardActions'
+import { filterCards } from '../composables/useCardFilters'
 import { api } from '../lib/api'
 import { boardContext } from '../lib/boardContext'
-import { filterCards } from '../composables/useCardFilters'
-import { useBoardActions } from '../composables/useBoardActions'
-import BoardColumn from '../components/board/BoardColumn.vue'
-import CardModal from '../components/board/CardModal.vue'
-import BoardSettings from '../components/board/BoardSettings.vue'
 
 const route = useRoute(),
   id = route.params.boardId as string
@@ -36,15 +37,7 @@ const editable = computed(() => !!board.value && canEdit(board.value.role))
 const manageable = computed(() => !!board.value && canManage(board.value.role))
 const settings = ref(''),
   modal = ref<{ card?: Card; columnId: string } | null>(null)
-const localColumns = ref<Column[]>([]),
-  dragging = ref(false)
-watch(
-  [() => board.value?.columns, dragging],
-  () => {
-    if (!dragging.value) localColumns.value = [...(board.value?.columns ?? [])]
-  },
-  { immediate: true },
-)
+
 function queryValue(key: string) {
   const value = route.query[key]
   return typeof value === 'string' ? value : ''
@@ -268,7 +261,7 @@ watch(board, (value) => {
 }
 
 .page {
-  padding: 32px var(--page-gutter);
+  padding: 24px var(--page-gutter);
 }
 .page-heading {
   display: flex;
@@ -310,7 +303,7 @@ watch(board, (value) => {
   padding-bottom: 0;
 }
 .board-heading {
-  margin-bottom: 24px;
+  margin-bottom: 0;
 }
 .board-heading h1 {
   margin: 8px 0 0;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 import { Layers } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
+
 defineProps<{ to?: string }>()
 </script>
 

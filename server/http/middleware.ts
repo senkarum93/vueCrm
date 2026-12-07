@@ -1,6 +1,7 @@
 import type { RequestHandler, Response } from 'express'
+
+import type { AuthenticatedSession, SessionService } from '../auth/sessions.js'
 import { HttpError } from './errors.js'
-import type { SessionService, AuthenticatedSession } from '../auth/sessions.js'
 
 /** Express infers local route parameters, but mergeParams also supplies boardId. */
 export type BoardParams<Resource extends string = never> = { boardId: string } & Record<

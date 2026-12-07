@@ -1,13 +1,14 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { mount, flushPromises, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
-import { filterCards } from '../../src/composables/useCardFilters'
+
 import { authSchema, cardSchema } from '../../shared/schemas'
+import type { Card } from '../../shared/types'
+import BaseButton from '../../src/components/ui/BaseButton.vue'
 import BaseField from '../../src/components/ui/BaseField.vue'
 import BaseModal from '../../src/components/ui/BaseModal.vue'
-import BaseButton from '../../src/components/ui/BaseButton.vue'
 import BaseSelect from '../../src/components/ui/BaseSelect.vue'
-import type { Card } from '../../shared/types'
+import { filterCards } from '../../src/composables/useCardFilters'
 import { toFormSchema } from '../../src/lib/formSchema'
 
 const wrappers: VueWrapper[] = []

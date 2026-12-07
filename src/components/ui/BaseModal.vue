@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, useId, nextTick } from 'vue'
 import { X } from 'lucide-vue-next'
+import { nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
+
 import BaseButton from './BaseButton.vue'
 import BaseModalFooter from './BaseModalFooter.vue'
+
 const props = defineProps<{ title: string; busy?: boolean; wide?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLElement>(),

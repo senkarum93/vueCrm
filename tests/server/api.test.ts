@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import request from 'supertest'
-import { io as connect, type Socket } from 'socket.io-client'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { io as connect, type Socket } from 'socket.io-client'
+import request from 'supertest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
 import { createApp } from '../../server/app'
 import type { BoardDetail, Role } from '../../shared/types'
 

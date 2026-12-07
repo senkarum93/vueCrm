@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import BaseModalFooter from '../components/ui/BaseModalFooter.vue'
-import BaseBadge from '../components/ui/BaseBadge.vue'
-import BaseButton from '../components/ui/BaseButton.vue'
+import { useMutation, useQuery } from '@tanstack/vue-query'
+import { ArrowUpRight, LayoutGrid, PanelsTopLeft, Plus, Users } from 'lucide-vue-next'
 import { ref } from 'vue'
-import { useQuery, useMutation } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
-import { Plus, ArrowUpRight, PanelsTopLeft, Users, LayoutGrid } from 'lucide-vue-next'
+
 import type { Board } from '../../shared/types'
 import { roleNames } from '../../shared/types'
+import BaseBadge from '../components/ui/BaseBadge.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
+import BaseField from '../components/ui/BaseField.vue'
+import BaseModal from '../components/ui/BaseModal.vue'
+import BaseModalFooter from '../components/ui/BaseModalFooter.vue'
 import { api } from '../lib/api'
 import { queryClient } from '../lib/query'
-import BaseModal from '../components/ui/BaseModal.vue'
-import BaseField from '../components/ui/BaseField.vue'
 
 const router = useRouter(),
   creating = ref(false),
@@ -187,7 +188,7 @@ const date = (value: string) =>
 }
 
 .page {
-  padding: 32px var(--page-gutter);
+  padding: 24px var(--page-gutter);
 }
 .page-heading {
   display: flex;

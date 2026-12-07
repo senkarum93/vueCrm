@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useDebounce } from '@vueuse/core'
-import { Trash2, Plus } from 'lucide-vue-next'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import { GripVertical } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import type { BoardDetail, Role, User, Member } from '../../../shared/types'
+import Draggable from 'vuedraggable'
+
+import type { BoardDetail, Column, Member, Role, User } from '../../../shared/types'
 import { roleNames } from '../../../shared/types'
 import { useBoardActions } from '../../composables/useBoardActions'
 import { api } from '../../lib/api'
 import { sessionQuery } from '../../lib/query'
-import BaseModal from '../ui/BaseModal.vue'
-import BaseField from '../ui/BaseField.vue'
 import BaseAvatar from '../ui/BaseAvatar.vue'
 import BaseBadge from '../ui/BaseBadge.vue'
 import BaseButton from '../ui/BaseButton.vue'
+import BaseField from '../ui/BaseField.vue'
 import BaseInput from '../ui/BaseInput.vue'
+import BaseModal from '../ui/BaseModal.vue'
 import BaseSelect from '../ui/BaseSelect.vue'
 
 const props = defineProps<{ board: BoardDetail; initialTab?: string }>()
@@ -30,6 +33,15 @@ const deleting = ref(false),
   targets = ref<Record<string, string>>({})
 const confirmingColumn = ref(''),
   confirmingMember = ref('')
+const localColumns = ref<Column[]>([]),
+  dragging = ref(false)
+watch(
+  [() => props.board.columns, dragging],
+  () => {
+    if (!dragging.value) localColumns.value = [...(props.board.columns ?? [])]
+  },
+  { immediate: true },
+)
 watch(
   () => props.board.columns,
   (columns) => {
@@ -56,6 +68,7 @@ const candidates = computed(
 watch(search, () => {
   selectedUser.value = ''
 })
+
 const availableRoles = computed(() =>
   props.board.role === 'owner'
     ? (['admin', 'editor', 'reader'] as const)
@@ -87,6 +100,10 @@ async function addColumn() {
 async function deleteColumn(id: string) {
   if (await execute(`/columns/${id}`, 'DELETE', { targetColumnId: targets.value[id] || undefined }))
     confirmingColumn.value = ''
+}
+async function orderColumns() {
+  await execute('/columns/order', 'PUT', { ids: localColumns.value.map((c) => c.id) })
+  dragging.value = false
 }
 const labelName = ref(''),
   labelColor = ref('sage')
@@ -144,65 +161,80 @@ async function deleteBoard() {
       </div>
     </div>
     <div v-if="tab === 'columns'" class="settings-section">
-      <p class="muted small">Порядок колонок можно менять перетаскиванием на доске.</p>
-      <div v-for="column in board.columns" :key="column.id" class="column-settings-row">
-        <form
-          class="inline-form"
-          @submit.prevent="
-            execute(`/columns/${column.id}`, 'PATCH', { title: columnTitles[column.id] })
-          "
-        >
-          <BaseInput
-            v-model="columnTitles[column.id]"
-            :aria-label="`Название колонки ${column.title}`"
-            required
-            maxlength="120"
-          />
-          <BaseButton size="small" :disabled="busy">Сохранить</BaseButton>
-          <BaseButton
-            variant="icon"
-            tone="danger"
-            type="button"
-            :aria-label="`Удалить колонку ${column.title}`"
-            :disabled="busy"
-            @click="confirmingColumn = column.id"
-          >
-            <Trash2 :size="18" />
-          </BaseButton>
-        </form>
-        <div v-if="confirmingColumn === column.id" class="inline-confirm">
-          <span class="small">Удалить «{{ column.title }}»?</span>
-          <label v-if="board.cards.some((c) => c.columnId === column.id)" class="field">
-            Перенести карточки в
-            <BaseSelect v-model="targets[column.id]" aria-label="Колонка для переноса">
-              <option value="" disabled>Выбери колонку</option>
-              <option
-                v-for="target in board.columns.filter((c) => c.id !== column.id)"
-                :key="target.id"
-                :value="target.id"
+      <Draggable
+        v-model="localColumns"
+        item-key="id"
+        handle=".column-handle"
+        :disabled="busy"
+        :animation="180"
+        class="columns-list"
+        ghost-class="column-ghost"
+        @start="dragging = true"
+        @end="orderColumns"
+      >
+        <template #item="{ element: column }">
+          <div class="column-settings-row">
+            <form
+              class="inline-form"
+              @submit.prevent="
+                execute(`/columns/${column.id}`, 'PATCH', { title: columnTitles[column.id] })
+              "
+            >
+              <BaseInput
+                v-model="columnTitles[column.id]"
+                :aria-label="`Название колонки ${column.title}`"
+                required
+                maxlength="120"
+              />
+              <BaseButton size="small" :disabled="busy">Сохранить</BaseButton>
+              <BaseButton
+                variant="icon"
+                tone="danger"
+                type="button"
+                :aria-label="`Удалить колонку ${column.title}`"
+                :disabled="busy"
+                @click="confirmingColumn = column.id"
               >
-                {{ target.title }}
-              </option>
-            </BaseSelect>
-            <span v-if="board.columns.length === 1" class="field-error">
-              Сначала создай другую колонку.
-            </span>
-          </label>
-          <BaseButton
-            variant="danger"
-            size="small"
-            :disabled="
-              busy || (board.cards.some((c) => c.columnId === column.id) && !targets[column.id])
-            "
-            @click="deleteColumn(column.id)"
-          >
-            Удалить
-          </BaseButton>
-          <BaseButton size="small" :disabled="busy" @click="confirmingColumn = ''">
-            Отмена
-          </BaseButton>
-        </div>
-      </div>
+                <Trash2 :size="18" />
+              </BaseButton>
+              <GripVertical class="column-handle" :size="16" aria-label="Перетащить колонку" />
+            </form>
+            <div v-if="confirmingColumn === column.id" class="inline-confirm">
+              <span class="small">Удалить «{{ column.title }}»?</span>
+              <label v-if="board.cards.some((c) => c.columnId === column.id)" class="field">
+                Перенести карточки в
+                <BaseSelect v-model="targets[column.id]" aria-label="Колонка для переноса">
+                  <option value="" disabled>Выбери колонку</option>
+                  <option
+                    v-for="target in board.columns.filter((c) => c.id !== column.id)"
+                    :key="target.id"
+                    :value="target.id"
+                  >
+                    {{ target.title }}
+                  </option>
+                </BaseSelect>
+                <span v-if="board.columns.length === 1" class="field-error">
+                  Сначала создай другую колонку.
+                </span>
+              </label>
+              <BaseButton
+                variant="danger"
+                size="small"
+                :disabled="
+                  busy || (board.cards.some((c) => c.columnId === column.id) && !targets[column.id])
+                "
+                @click="deleteColumn(column.id)"
+              >
+                Удалить
+              </BaseButton>
+              <BaseButton size="small" :disabled="busy" @click="confirmingColumn = ''">
+                Отмена
+              </BaseButton>
+            </div>
+          </div>
+        </template>
+      </Draggable>
+
       <form class="inline-form" @submit.prevent="addColumn">
         <BaseInput
           v-model="newColumn"
@@ -481,6 +513,13 @@ async function deleteBoard() {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.column-handle {
+  cursor: grab;
+  color: var(--text-muted);
+}
+.column-handle:active {
+  cursor: grabbing;
 }
 @media (max-width: 640px) {
   .settings-tabs {

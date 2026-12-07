@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { AlignLeft, CalendarDays } from 'lucide-vue-next'
 import { computed, inject } from 'vue'
-import { CalendarDays, AlignLeft } from 'lucide-vue-next'
+
 import type { Card } from '../../../shared/types'
 import { boardContext } from '../../lib/boardContext'
 import BaseAvatar from '../ui/BaseAvatar.vue'
 import BaseBadge from '../ui/BaseBadge.vue'
+
 const props = defineProps<{ card: Card }>()
 defineEmits<{ open: [card: Card] }>()
 const board = inject(boardContext)!

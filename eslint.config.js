@@ -1,10 +1,24 @@
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-config-prettier/flat'
+import {
+  createTypeScriptImportResolver,
+  defaultExtensions,
+} from 'eslint-import-resolver-typescript'
+import importPlugin from 'eslint-plugin-import'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import vue from 'eslint-plugin-vue'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import vueParser from 'vue-eslint-parser'
+
+import { noUnresolvedTypeImports } from './eslint/rules/no-unresolved-type-imports.js'
+
+const importResolver = createTypeScriptImportResolver({
+  project: './tsconfig.json',
+  extensions: [...defaultExtensions, '.vue'],
+  alwaysTryTypes: true,
+})
 
 export default defineConfig(
   globalIgnores([
@@ -19,6 +33,30 @@ export default defineConfig(
     files: ['**/*.{js,mjs,cjs,ts,vue}'],
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    plugins: {
+      import: importPlugin,
+      'simple-import-sort': simpleImportSort,
+      project: { rules: { 'no-unresolved-type-imports': noUnresolvedTypeImports(importResolver) } },
+    },
+    settings: {
+      'import/resolver': {
+        typescript: {
+          project: './tsconfig.json',
+          extensions: [...defaultExtensions, '.vue'],
+          alwaysTryTypes: true,
+        },
+      },
+    },
+    rules: {
+      'import/no-unresolved': 'error',
+      'project/no-unresolved-type-imports': 'error',
+      'import/first': 'error',
+      'import/newline-after-import': [
+        'error',
+        { count: 1, exactCount: true, considerComments: true },
+      ],
+      'simple-import-sort/imports': 'error',
+    },
   },
   {
     files: ['**/*.{ts,vue}'],

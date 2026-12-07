@@ -1,9 +1,10 @@
-import { watch, onScopeDispose, type Ref } from 'vue'
 import { io } from 'socket.io-client'
+import { onScopeDispose, type Ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+import type { User } from '../../shared/types'
 import { queryClient } from '../lib/query'
 import { useUiStore } from '../stores/ui'
-import type { User } from '../../shared/types'
 
 export function useRealtime(user: Ref<User | undefined>) {
   const router = useRouter(),

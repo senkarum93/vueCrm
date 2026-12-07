@@ -1,5 +1,6 @@
-import { Router, type Response } from 'express'
+import { type Response, Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
+
 import { authenticatedUser } from '../http/middleware.js'
 import type { BoardEvents } from '../realtime.js'
 import type { AuthService } from './service.js'

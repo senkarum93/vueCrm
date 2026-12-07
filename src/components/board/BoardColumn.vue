@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { MoreHorizontal, Plus } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
-import { GripVertical, Plus, MoreHorizontal } from 'lucide-vue-next'
+
 import type { Card, Column } from '../../../shared/types'
-import CardTile from './CardTile.vue'
 import BaseButton from '../ui/BaseButton.vue'
+import CardTile from './CardTile.vue'
 
 const props = defineProps<{
   column: Column

@@ -1,17 +1,18 @@
 <script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query'
+import { useOnline } from '@vueuse/core'
+import { ArrowUpRight, LayoutDashboard, LogOut } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+import type { Board } from '../shared/types'
+import BaseAvatar from './components/ui/BaseAvatar.vue'
 import BaseBrand from './components/ui/BaseBrand.vue'
 import BaseButton from './components/ui/BaseButton.vue'
-import BaseAvatar from './components/ui/BaseAvatar.vue'
-import { computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { useRoute, useRouter } from 'vue-router'
-import { LayoutDashboard, LogOut, ArrowUpRight } from 'lucide-vue-next'
-import { useOnline } from '@vueuse/core'
+import { useRealtime } from './composables/useRealtime'
 import { api, ApiError } from './lib/api'
 import { queryClient, sessionQuery } from './lib/query'
 import { useUiStore } from './stores/ui'
-import { useRealtime } from './composables/useRealtime'
-import type { Board } from '../shared/types'
 
 const route = useRoute(),
   router = useRouter(),

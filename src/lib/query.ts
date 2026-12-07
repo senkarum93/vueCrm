@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/vue-query'
-import { ApiError, api } from './api'
+
 import type { User } from '../../shared/types'
+import { api, ApiError } from './api'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
