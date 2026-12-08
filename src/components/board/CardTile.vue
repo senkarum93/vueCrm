@@ -57,6 +57,7 @@ const date = computed(() =>
 <style scoped>
 .card-tile {
   display: block;
+  flex-shrink: 0;
   width: 100%;
   padding: 20px;
   border: 1px solid var(--line);

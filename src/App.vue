@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { useOnline } from '@vueuse/core'
+import { onKeyStroke, useOnline } from '@vueuse/core'
 import { ArrowUpRight, LayoutDashboard, LogOut } from 'lucide-vue-next'
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { Board } from '../shared/types'
+import { roleNames } from '../shared/types'
 import BaseAvatar from './components/ui/BaseAvatar.vue'
 import BaseBrand from './components/ui/BaseBrand.vue'
 import BaseButton from './components/ui/BaseButton.vue'
+import SidebarToggle from './components/ui/SidebarToggle.vue'
 import { useRealtime } from './composables/useRealtime'
 import { api, ApiError } from './lib/api'
 import { queryClient, sessionQuery } from './lib/query'
@@ -26,6 +28,38 @@ const { data: boards } = useQuery({
   queryKey: ['boards'],
   queryFn: () => api<Board[]>('/boards'),
   enabled: computed(() => !!user.value && route.path !== '/auth'),
+})
+const sidebar = ref<HTMLElement>()
+const main = ref<HTMLElement>()
+watch(
+  () => route.path,
+  () => ui.closeMobileSidebar(),
+)
+watch(
+  () => ui.sidebarExpanded,
+  async (expanded) => {
+    const focusWasInSidebar = sidebar.value?.contains(document.activeElement)
+    await nextTick()
+    if (expanded && ui.isMobile)
+      sidebar.value?.querySelector<HTMLButtonElement>('.sidebar-toggle')?.focus()
+    else if (!expanded && focusWasInSidebar)
+      main.value?.querySelector<HTMLButtonElement>('.sidebar-toggle')?.focus()
+  },
+)
+onKeyStroke('Escape', () => ui.closeMobileSidebar())
+onKeyStroke('Tab', (event) => {
+  if (!ui.isMobile || !ui.sidebarExpanded) return
+  const controls = sidebar.value?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')
+  if (!controls?.length) return
+  const first = controls[0],
+    last = controls[controls.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last?.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first?.focus()
+  }
 })
 useRealtime(user)
 async function logout() {
@@ -55,10 +89,25 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
 
 <template>
   <div v-if="route.path === '/auth'" class="auth-shell"><RouterView /></div>
-  <div v-else class="app-shell">
-    <aside class="sidebar">
-      <BaseBrand to="/" aria-label="Дело — главная" />
-      <div class="workspace-caption">Рабочее пространство</div>
+  <div v-else class="app-shell" :class="{ 'sidebar-hidden': !ui.sidebarExpanded }">
+    <button
+      v-if="ui.isMobile && ui.sidebarExpanded"
+      class="sidebar-backdrop"
+      aria-label="Закрыть навигацию"
+      tabindex="-1"
+      @click="ui.closeMobileSidebar"
+    />
+    <aside
+      v-show="ui.sidebarExpanded"
+      id="workspace-sidebar"
+      ref="sidebar"
+      class="sidebar"
+      aria-label="Навигация"
+    >
+      <div class="sidebar-brand">
+        <BaseBrand to="/" aria-label="Дело — главная" />
+        <SidebarToggle v-if="ui.isMobile" />
+      </div>
       <RouterLink to="/" class="nav-link" :class="{ active: route.path === '/' }">
         <LayoutDashboard :size="18" />
         <span>Все доски</span>
@@ -74,13 +123,30 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
           :class="{ active: route.params.boardId === board.id }"
         >
           <span class="board-dot" />
-          <span>{{ board.title }}</span>
+          <span class="board-link-copy">
+            <span>{{ board.title }}</span>
+            <small v-if="route.params.boardId === board.id">{{ roleNames[board.role] }}</small>
+          </span>
         </RouterLink>
         <p v-if="boards?.length === 0" class="sidebar-hint">
           Создай доску или попроси участника команды предоставить доступ
         </p>
       </nav>
       <div class="sidebar-bottom">
+        <span
+          class="connection"
+          role="status"
+          :class="{ disconnected: !online || ui.connection !== 'connected' }"
+        >
+          <i />
+          {{
+            !online
+              ? 'Нет сети'
+              : ui.connection === 'connected'
+                ? 'Подключено'
+                : 'Восстанавливаем связь'
+          }}
+        </span>
         <a
           class="docs-link"
           href="https://vuejs.org/guide/introduction.html"
@@ -102,32 +168,14 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
         </div>
       </div>
     </aside>
-    <main class="main-area">
-      <header class="topbar">
-        <nav class="topbar-context" aria-label="Рабочее пространство">
-          <span>Рабочее пространство</span>
-          <span class="topbar-slash">/</span>
-          <span>{{ route.params.boardId ? 'Доска' : 'Обзор' }}</span>
-        </nav>
-        <span
-          class="connection"
-          :class="{ disconnected: !online || ui.connection !== 'connected' }"
-        >
-          <i />
-          {{
-            !online
-              ? 'Нет сети'
-              : ui.connection === 'connected'
-                ? 'Подключено'
-                : 'Восстанавливаем связь'
-          }}
-        </span>
-      </header>
+    <main ref="main" class="main-area" :inert="ui.isMobile && ui.sidebarExpanded">
       <div v-if="!online || ui.connection === 'offline'" class="offline-banner" role="status">
         Связь потеряна. Изменения участников появятся после подключения. Неотправленные действия
         нужно повторить.
       </div>
-      <RouterView :key="route.path" />
+      <div class="page-content">
+        <RouterView :key="route.path" />
+      </div>
     </main>
   </div>
   <Teleport to="body">
@@ -142,27 +190,38 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
 
 <style scoped>
 .app-shell {
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
 }
 .sidebar {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 20;
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   width: var(--sidebar-width);
   padding: 24px 16px 0;
   border-right: 1px solid var(--line);
   background: var(--surface-sidebar);
 }
-.sidebar > .brand {
-  margin: 0 8px 32px;
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 24px 8px;
 }
-.workspace-caption {
-  margin: 0 12px 12px;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  border: 0;
+  background: #0008;
+}
+.sidebar-hidden .main-area {
+  margin-left: 0;
 }
 .nav-link {
   display: flex;
@@ -218,7 +277,8 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
   font-size: 14px;
   line-height: 20px;
 }
-.board-nav-link > span:last-child {
+.board-link-copy {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -242,6 +302,19 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
 }
 .board-nav-link.active .board-dot {
   background: var(--accent);
+}
+.board-link-copy > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board-link-copy small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 .sidebar-hint {
   padding: 8px 12px;
@@ -295,35 +368,21 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
   margin-left: auto;
 }
 .main-area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin-left: var(--sidebar-width);
+  min-height: 0;
   min-width: 0;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 56px;
-  padding: 0 var(--page-gutter);
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-page);
-}
-.topbar-context {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-}
-.topbar-context > span:last-child {
-  color: var(--text-primary);
-}
-.topbar-slash {
-  color: var(--text-muted);
+.page-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
 }
 .connection {
+  margin: 0 12px 12px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -345,6 +404,7 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
   background: var(--warning);
 }
 .offline-banner {
+  flex-shrink: 0;
   padding: 12px var(--page-gutter);
   border-bottom: 1px solid #ddc59020;
   background: var(--warning-surface);
@@ -352,77 +412,12 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
   font-size: 12px;
   line-height: 20px;
 }
-@media (max-width: 960px) {
-  .topbar-context > span:first-child {
-    display: none;
-  }
-  .topbar-slash {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   .sidebar {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    min-height: 64px;
-    flex-direction: row;
-    align-items: center;
-    gap: 20px;
-    padding: 12px var(--page-gutter);
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .sidebar > .brand {
-    margin: 0;
-    font-size: 20px;
-    line-height: 28px;
-  }
-  .workspace-caption,
-  .sidebar-label,
-  .board-nav,
-  .docs-link,
-  .nav-count,
-  .profile-details,
-  .profile > .avatar {
-    display: none;
-  }
-  .sidebar-bottom {
-    margin: 0 0 0 auto;
-  }
-  .profile {
-    border: 0;
-    padding: 0;
-  }
-  .nav-link {
-    gap: 8px;
-    padding: 4px 8px;
-    min-height: 36px;
-    font-size: 12px;
-    white-space: nowrap;
+    width: min(288px, calc(100vw - 48px));
   }
   .main-area {
     margin-left: 0;
-  }
-  .topbar {
-    height: 48px;
-    gap: 8px;
-  }
-  .connection {
-    font-size: 12px;
-  }
-}
-@media (max-width: 380px) {
-  .sidebar {
-    gap: 8px;
-  }
-  .sidebar .nav-link {
-    font-size: 12px;
-    padding-inline: 4px;
-  }
-  .connection {
-    font-size: 12px;
-    gap: 4px;
   }
 }
 

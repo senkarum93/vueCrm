@@ -1,23 +1,23 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { KanbanSquare, Plus, RefreshCw, Search, Settings2, Users, X } from 'lucide-vue-next'
+import { Plus, RefreshCw, Search, Settings2, SlidersHorizontal, Users, X } from 'lucide-vue-next'
 import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { BoardDetail, Card } from '../../shared/types'
-import { canEdit, canManage, roleNames } from '../../shared/types'
+import { canEdit, canManage } from '../../shared/types'
 import BoardColumn from '../components/board/BoardColumn.vue'
 import BoardSettings from '../components/board/BoardSettings.vue'
 import CardModal from '../components/board/CardModal.vue'
-import BaseAvatar from '../components/ui/BaseAvatar.vue'
-import BaseBadge from '../components/ui/BaseBadge.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BaseInput from '../components/ui/BaseInput.vue'
 import BaseSelect from '../components/ui/BaseSelect.vue'
+import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
 import { useBoardActions } from '../composables/useBoardActions'
 import { filterCards } from '../composables/useCardFilters'
 import { api } from '../lib/api'
 import { boardContext } from '../lib/boardContext'
+import { getCardDropPosition } from '../lib/cardOrder'
 
 const route = useRoute(),
   id = route.params.boardId as string
@@ -35,6 +35,7 @@ provide(
 const { execute, busy } = useBoardActions(id)
 const editable = computed(() => !!board.value && canEdit(board.value.role))
 const manageable = computed(() => !!board.value && canManage(board.value.role))
+const filtersOpen = ref(false)
 const settings = ref(''),
   modal = ref<{ card?: Card; columnId: string } | null>(null)
 
@@ -58,7 +59,15 @@ function setFilter(key: string, value: string) {
 function inputFilter(key: string, event: Event) {
   setFilter(key, (event.target as HTMLInputElement).value)
 }
-async function move(cardId: string, columnId: string, position: number) {
+async function move(cardId: string, columnId: string, visibleIndex: number) {
+  if (!board.value) return
+  const position = getCardDropPosition(
+    board.value.cards,
+    visibleCards.value,
+    cardId,
+    columnId,
+    visibleIndex,
+  )
   await execute(`/cards/${cardId}/move`, 'POST', { columnId, position })
 }
 watch(error, (value) => {
@@ -72,133 +81,134 @@ watch(board, (value) => {
 </script>
 
 <template>
-  <section v-if="isPending" class="page state-panel" role="status">Загружаем доску…</section>
-  <section v-else-if="error" class="page state-panel error" role="alert">
-    <h1>Не удалось открыть доску</h1>
-    <p>{{ error.message }}</p>
-    <BaseButton @click="refetch()">Повторить</BaseButton>
-    <RouterLink to="/">Вернуться к доскам</RouterLink>
+  <section v-if="isPending" class="page">
+    <WorkspaceHeader title="Доска" />
+    <p class="state-panel" role="status">Загружаем доску…</p>
+  </section>
+  <section v-else-if="error" class="page">
+    <WorkspaceHeader title="Доска" />
+    <div class="state-panel error" role="alert">
+      <h1>Не удалось открыть доску</h1>
+      <p>{{ error.message }}</p>
+      <BaseButton @click="refetch()">Повторить</BaseButton>
+      <RouterLink to="/">Вернуться к доскам</RouterLink>
+    </div>
   </section>
   <section v-else-if="board" class="page board-page">
-    <div class="page-heading board-heading">
-      <div>
-        <div class="board-breadcrumb">
-          <KanbanSquare :size="16" />
-          <span>Совместная доска</span>
-          <BaseBadge>{{ roleNames[board.role] }}</BaseBadge>
-        </div>
-        <h1>{{ board.title }}</h1>
-      </div>
-      <div class="heading-actions">
-        <div class="member-avatars" :aria-label="`Участников: ${board.members.length}`">
-          <BaseAvatar
-            v-for="member in board.members.slice(0, 4)"
-            :key="member.id"
-            :title="member.login"
+    <div class="board-controls">
+      <WorkspaceHeader :title="board.title" class="board-heading">
+        <template #actions>
+          <BaseButton v-if="manageable" @click="settings = 'members'">
+            <Users :size="16" />
+            Участники
+          </BaseButton>
+          <BaseButton
+            v-if="manageable"
+            variant="icon"
+            outlined
+            aria-label="Настройки доски"
+            @click="settings = 'general'"
           >
-            {{ member.login.slice(0, 2).toUpperCase() }}
-          </BaseAvatar>
-          <BaseAvatar v-if="board.members.length > 4">+{{ board.members.length - 4 }}</BaseAvatar>
-        </div>
-        <BaseButton v-if="manageable" @click="settings = 'members'">
-          <Users :size="16" />
-          Участники
-        </BaseButton>
+            <Settings2 :size="18" />
+          </BaseButton>
+          <BaseButton
+            variant="icon"
+            aria-label="Обновить доску"
+            :disabled="isFetching"
+            @click="refetch()"
+          >
+            <RefreshCw :size="16" :class="{ spinning: isFetching }" />
+          </BaseButton>
+          <BaseButton
+            v-if="editable"
+            variant="primary"
+            size="small"
+            :disabled="!board.columns.length || busy"
+            @click="modal = { columnId: board.columns[0].id }"
+          >
+            <Plus :size="16" />
+            Карточка
+          </BaseButton>
+        </template>
+      </WorkspaceHeader>
+      <div class="filter-bar">
+        <label class="search-field">
+          <Search :size="16" />
+          <BaseInput
+            :model-value="filters.q"
+            aria-label="Поиск карточек"
+            placeholder="Найти карточку…"
+            @input="inputFilter('q', $event)"
+          />
+        </label>
         <BaseButton
-          v-if="manageable"
-          variant="icon"
-          outlined
-          aria-label="Настройки доски"
-          @click="settings = 'general'"
-        >
-          <Settings2 :size="18" />
-        </BaseButton>
-      </div>
-    </div>
-    <div class="board-toolbar">
-      <div class="board-tab">
-        <KanbanSquare :size="18" />
-        Доска
-        <span>{{ board.cards.length }}</span>
-      </div>
-      <div class="toolbar-actions">
-        <BaseButton
-          variant="icon"
-          aria-label="Обновить доску"
-          :disabled="isFetching"
-          @click="refetch()"
-        >
-          <RefreshCw :size="16" :class="{ spinning: isFetching }" />
-        </BaseButton>
-        <BaseButton
-          v-if="editable"
-          variant="primary"
           size="small"
-          :disabled="!board.columns.length || busy"
-          @click="modal = { columnId: board.columns[0].id }"
+          :aria-expanded="filtersOpen"
+          aria-controls="board-filter-options"
+          aria-label="Фильтры"
+          @click="filtersOpen = !filtersOpen"
         >
-          <Plus :size="16" />
-          Карточка
+          <SlidersHorizontal :size="16" />
+          Фильтры
+          <span
+            v-if="filters.assignee || filters.label || filters.due"
+            class="active-filter-dot"
+            aria-label="Есть активные фильтры"
+          />
         </BaseButton>
+        <BaseButton
+          v-if="filtered"
+          variant="text"
+          class="clear-filters"
+          @click="router.replace({ query: {} })"
+        >
+          <X :size="16" />
+          Сбросить
+        </BaseButton>
+        <span class="filter-count">
+          Карточки · {{ filtered ? `${visibleCards.length} / ` : '' }}{{ board.cards.length }}
+        </span>
+      </div>
+      <div
+        v-show="filtersOpen"
+        id="board-filter-options"
+        class="filter-options"
+        role="group"
+        aria-label="Фильтры карточек"
+      >
+        <BaseSelect
+          :model-value="filters.assignee"
+          aria-label="Фильтр по исполнителю"
+          @change="inputFilter('assignee', $event)"
+        >
+          <option value="">Все исполнители</option>
+          <option value="none">Без исполнителя</option>
+          <option v-for="member in board.members" :key="member.id" :value="member.id">
+            {{ member.login }}
+          </option>
+        </BaseSelect>
+        <BaseSelect
+          :model-value="filters.label"
+          aria-label="Фильтр по метке"
+          @change="inputFilter('label', $event)"
+        >
+          <option value="">Все метки</option>
+          <option v-for="label in board.labels" :key="label.id" :value="label.id">
+            {{ label.name }}
+          </option>
+        </BaseSelect>
+        <BaseSelect
+          :model-value="filters.due"
+          aria-label="Фильтр по сроку"
+          @change="inputFilter('due', $event)"
+        >
+          <option value="">Любой срок</option>
+          <option value="today">Сегодня</option>
+          <option value="overdue">Просрочено</option>
+          <option value="none">Без срока</option>
+        </BaseSelect>
       </div>
     </div>
-    <div class="filter-bar">
-      <label class="search-field">
-        <Search :size="16" />
-        <BaseInput
-          :model-value="filters.q"
-          aria-label="Поиск карточек"
-          placeholder="Найти карточку…"
-          @input="inputFilter('q', $event)"
-        />
-      </label>
-      <BaseSelect
-        :model-value="filters.assignee"
-        aria-label="Фильтр по исполнителю"
-        @change="inputFilter('assignee', $event)"
-      >
-        <option value="">Все исполнители</option>
-        <option value="none">Без исполнителя</option>
-        <option v-for="member in board.members" :key="member.id" :value="member.id">
-          {{ member.login }}
-        </option>
-      </BaseSelect>
-      <BaseSelect
-        :model-value="filters.label"
-        aria-label="Фильтр по метке"
-        @change="inputFilter('label', $event)"
-      >
-        <option value="">Все метки</option>
-        <option v-for="label in board.labels" :key="label.id" :value="label.id">
-          {{ label.name }}
-        </option>
-      </BaseSelect>
-      <BaseSelect
-        :model-value="filters.due"
-        aria-label="Фильтр по сроку"
-        @change="inputFilter('due', $event)"
-      >
-        <option value="">Любой срок</option>
-        <option value="today">Сегодня</option>
-        <option value="overdue">Просрочено</option>
-        <option value="none">Без срока</option>
-      </BaseSelect>
-      <BaseButton
-        v-if="filtered"
-        variant="text"
-        class="clear-filters"
-        @click="router.replace({ query: {} })"
-      >
-        <X :size="16" />
-        Сбросить
-      </BaseButton>
-      <span class="filter-count">
-        Карточки · {{ filtered ? `${visibleCards.length} / ` : '' }}{{ board.cards.length }}
-      </span>
-    </div>
-    <p v-if="filtered && editable" class="filter-hint">
-      Перетаскивание карточек выключено при фильтрации. Переместить карточку можно в её окне.
-    </p>
     <div class="board-canvas">
       <div class="columns-list">
         <BoardColumn
@@ -261,120 +271,35 @@ watch(board, (value) => {
 }
 
 .page {
-  padding: 24px var(--page-gutter);
+  padding: 16px var(--page-gutter);
 }
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-.page-heading h1 {
-  margin-bottom: 12px;
-}
-.page-heading .muted {
-  font-size: 14px;
-  line-height: 20px;
-}
-.page-heading .eyebrow {
-  margin-bottom: 8px;
-}
-@media (max-width: 760px) {
-  .page {
-    padding-top: 24px;
-  }
-  .page-heading {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-bottom: 24px;
-  }
-  .page-heading h1 {
-    font-size: 28px;
-    line-height: 36px;
-  }
-}
-
 .board-page {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 56px);
+  height: 100%;
+  min-height: 0;
+  padding-top: 0;
   padding-bottom: 0;
 }
+.board-page > :not(.board-canvas) {
+  flex-shrink: 0;
+}
+.board-controls {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 16px;
+  background: var(--surface-page);
+}
 .board-heading {
-  margin-bottom: 0;
-}
-.board-heading h1 {
-  margin: 8px 0 0;
-  overflow-wrap: anywhere;
-}
-.board-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.board-breadcrumb .role-badge {
-  padding-left: 8px;
-  border-left: 1px solid var(--line-strong);
-}
-.heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.member-avatars {
-  display: flex;
-  padding: 0 8px;
-}
-.member-avatars .avatar {
-  margin-left: -8px;
-  border: 2px solid var(--surface-page);
-}
-.board-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 56px;
-  border-bottom: 1px solid var(--line);
-}
-.board-tab {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  gap: 8px;
-  padding: 16px 0;
-  border-bottom: 2px solid var(--accent);
-  color: var(--text-primary);
-  font-size: 14px;
-  line-height: 20px;
-}
-.board-tab svg {
-  color: var(--text-secondary);
-}
-.board-tab > span {
-  margin-left: 4px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  margin-bottom: 12px;
 }
 .filter-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 20px 0;
+  padding: 0 0 12px;
 }
 .search-field {
   display: flex;
@@ -404,7 +329,7 @@ watch(board, (value) => {
 .search-field input:focus {
   outline: 0;
 }
-.filter-bar > select {
+.filter-options > select {
   width: auto;
   max-width: 184px;
   min-height: 36px;
@@ -414,6 +339,18 @@ watch(board, (value) => {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 20px;
+}
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.active-filter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .filter-count {
   margin-left: auto;
@@ -429,31 +366,28 @@ watch(board, (value) => {
   font-size: 12px;
   line-height: 16px;
 }
-.filter-hint {
-  margin: 0 0 16px;
-  color: var(--warning);
-  font-size: 12px;
-  line-height: 20px;
-}
+
 .board-canvas {
   display: flex;
-  align-items: flex-start;
-  flex: 1;
+  align-items: stretch;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 400px;
   gap: 16px;
   margin-right: calc(-1 * var(--page-gutter));
   padding: 0 var(--page-gutter) 32px 0;
   overflow-x: auto;
+  overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
 .columns-list {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-height: 320px;
+  flex-shrink: 0;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
 }
 .spinning {
   animation: spin 1s linear infinite;
@@ -463,54 +397,23 @@ watch(board, (value) => {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 1200px) {
-  .filter-count {
-    flex-basis: 100%;
-    margin-top: 4px;
-    text-align: right;
-  }
-}
 @media (max-width: 760px) {
-  .board-page {
-    min-height: calc(100dvh - 112px);
-  }
-  .board-heading {
-    gap: 20px;
-  }
-  .heading-actions {
+  .board-heading :deep(.header-actions) {
     width: 100%;
-  }
-  .heading-actions .member-avatars {
-    margin-right: auto;
-  }
-  .filter-bar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 16px 0;
+    margin-left: 0;
   }
   .search-field {
-    width: 100%;
-    grid-column: 1 / -1;
+    flex: 1;
+    min-width: 120px;
+    width: auto;
   }
-  .filter-bar > select {
-    width: 100%;
+  .filter-options > select {
+    flex: 1;
     max-width: none;
-    min-height: 40px;
+    min-width: 140px;
   }
   .filter-count {
     display: none;
-  }
-  .clear-filters {
-    justify-self: end;
-  }
-  .board-canvas {
-    min-height: 400px;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 </style>

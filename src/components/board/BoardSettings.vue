@@ -185,6 +185,7 @@ async function deleteBoard() {
                 :aria-label="`Название колонки ${column.title}`"
                 required
                 maxlength="120"
+                name="columnName"
               />
               <BaseButton size="small" :disabled="busy">Сохранить</BaseButton>
               <BaseButton
@@ -461,8 +462,11 @@ async function deleteBoard() {
 .danger-zone p {
   margin: 8px 0 16px;
 }
+.column-settings-row {
+  padding-bottom: 8px;
+}
 .column-settings-row + .column-settings-row {
-  padding-top: 16px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .column-settings-row input {

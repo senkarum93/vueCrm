@@ -11,6 +11,7 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import BaseField from '../components/ui/BaseField.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import BaseModalFooter from '../components/ui/BaseModalFooter.vue'
+import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
 import { api } from '../lib/api'
 import { queryClient } from '../lib/query'
 
@@ -43,17 +44,14 @@ const date = (value: string) =>
 
 <template>
   <section class="page overview">
-    <div class="page-heading">
-      <div>
-        <p class="eyebrow">Рабочее пространство</p>
-        <h1>Доски</h1>
-        <p class="muted">Проекты и процессы, к которым у тебя есть доступ</p>
-      </div>
-      <BaseButton variant="primary" @click="openCreate">
-        <Plus :size="18" />
-        Создать доску
-      </BaseButton>
-    </div>
+    <WorkspaceHeader title="Доски" class="page-heading">
+      <template #actions>
+        <BaseButton variant="primary" @click="openCreate">
+          <Plus :size="18" />
+          Создать доску
+        </BaseButton>
+      </template>
+    </WorkspaceHeader>
     <div class="overview-banner">
       <span class="banner-icon"><PanelsTopLeft :size="18" /></span>
       <div>
@@ -144,13 +142,6 @@ const date = (value: string) =>
   font-size: 12px;
   line-height: 20px;
 }
-.eyebrow {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  margin-bottom: 12px;
-}
 .state-panel {
   display: flex;
   flex-direction: column;
@@ -191,36 +182,7 @@ const date = (value: string) =>
   padding: 24px var(--page-gutter);
 }
 .page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-.page-heading h1 {
-  margin-bottom: 12px;
-}
-.page-heading .muted {
-  font-size: 14px;
-  line-height: 20px;
-}
-.page-heading .eyebrow {
-  margin-bottom: 8px;
-}
-@media (max-width: 760px) {
-  .page {
-    padding-top: 24px;
-  }
-  .page-heading {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 20px;
-    margin-bottom: 24px;
-  }
-  .page-heading h1 {
-    font-size: 28px;
-    line-height: 36px;
-  }
+  margin-bottom: 24px;
 }
 .overview {
   max-width: 1536px;

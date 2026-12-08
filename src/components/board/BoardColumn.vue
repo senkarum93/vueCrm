@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MoreHorizontal, Plus } from 'lucide-vue-next'
+import { MoreHorizontal } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 
@@ -58,7 +58,7 @@ function change(event: {
       v-model="local"
       item-key="id"
       group="cards"
-      :disabled="!editable || filtered || busy"
+      :disabled="!editable || busy"
       :animation="180"
       ghost-class="drag-ghost"
       drag-class="drag-active"
@@ -77,22 +77,23 @@ function change(event: {
         </div>
       </template>
     </Draggable>
-    <button v-if="editable" class="add-card" :disabled="busy" @click="emit('add', column.id)">
-      <Plus :size="16" />
-      Добавить карточку
-    </button>
   </section>
 </template>
 
 <style scoped>
 .kanban-column {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
   width: 304px;
-  min-height: 256px;
-  padding: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0 8px;
+  border-right: 1px dashed var(--line);
 }
 .column-heading {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   min-height: 40px;
@@ -129,9 +130,15 @@ function change(event: {
 }
 .card-list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
-  min-height: 104px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .column-empty {
   padding: 32px 16px;
@@ -142,29 +149,6 @@ function change(event: {
   line-height: 20px;
   text-align: center;
   pointer-events: none;
-}
-.add-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  margin-top: 8px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 20px;
-  text-align: left;
-  transition:
-    background var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-.add-card:hover:not(:disabled) {
-  background: var(--surface-panel);
-  color: var(--text-primary);
 }
 .column-ghost {
   opacity: 0.3;
