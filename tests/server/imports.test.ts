@@ -35,7 +35,7 @@ void columns
       { filePath },
     )
     const [server] = await eslint.lintText(
-      "import { openDatabase } from './db.js'\n\nvoid openDatabase\n",
+      "import { openDatabase } from './db/index.js'\n\nvoid openDatabase\n",
       { filePath: resolve('server/__lint_probe__.ts') },
     )
     const importErrors = [...vue.messages, ...server.messages].filter((m) =>

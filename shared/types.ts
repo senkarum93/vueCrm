@@ -1,3 +1,9 @@
+export enum PRIORITY {
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high',
+}
+
 export type Role = 'owner' | 'admin' | 'editor' | 'reader'
 export interface User {
   id: string
@@ -28,6 +34,7 @@ export interface Card {
   title: string
   description: string
   assigneeId: string | null
+  priority?: PRIORITY | null
   dueDate: string | null
   position: number
   labelIds: string[]

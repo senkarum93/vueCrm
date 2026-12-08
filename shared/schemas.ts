@@ -17,6 +17,7 @@ const cardFields = {
   title: titleSchema,
   description: z.string().max(10000, 'Максимум 10 000 символов'),
   assigneeId: z.string().min(1).nullable(),
+  priority: z.enum(['low', 'medium', 'high']).nullable(),
   dueDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -31,6 +32,7 @@ export const cardSchema = z.object({
   ...cardFields,
   description: cardFields.description.default(''),
   assigneeId: cardFields.assigneeId.default(null),
+  priority: cardFields.priority.default(null),
   dueDate: cardFields.dueDate.default(null),
   labelIds: cardFields.labelIds.default([]),
 })

@@ -51,6 +51,7 @@ const date = computed(() =>
         {{ assignee.login.slice(0, 2).toUpperCase() }}
       </BaseAvatar>
     </div>
+    <div v-if="card.priority" class="card-priority" :class="card.priority">1</div>
   </button>
 </template>
 
@@ -58,6 +59,8 @@ const date = computed(() =>
 .card-tile {
   display: block;
   flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
   width: 100%;
   padding: 20px;
   border: 1px solid var(--line);
@@ -113,6 +116,24 @@ const date = computed(() =>
 .drag-active {
   border-color: var(--accent);
   cursor: grabbing;
+}
+.card-priority {
+  width: 8px;
+  height: 40px;
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  transform: rotate(-45deg);
+  font-size: 0;
+  &.high {
+    background: var(--high);
+  }
+  &.medium {
+    background: var(--medium);
+  }
+  &.low {
+    background: var(--low);
+  }
 }
 @media (max-width: 760px) {
   .card-tile {

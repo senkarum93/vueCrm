@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 
 import { cardSchema } from '../../../shared/schemas'
 import type { BoardDetail, Card } from '../../../shared/types'
-import { canEdit } from '../../../shared/types'
+import { canEdit, PRIORITY } from '../../../shared/types'
 import { useBoardActions } from '../../composables/useBoardActions'
 import { toFormSchema } from '../../lib/formSchema'
 import BaseBadge from '../ui/BaseBadge.vue'
@@ -24,6 +24,7 @@ const initial = {
   title: props.card?.title ?? '',
   description: props.card?.description ?? '',
   assigneeId: props.card?.assigneeId ?? null,
+  priority: props.card?.priority ?? null,
   dueDate: props.card?.dueDate ?? null,
   labelIds: [...(props.card?.labelIds ?? [])],
 }
@@ -31,10 +32,16 @@ const { defineField, errors, handleSubmit, values, setFieldValue } = useForm({
   validationSchema: toFormSchema(cardSchema),
   initialValues: initial,
 })
+const priorityNames: Record<PRIORITY, string> = {
+  [PRIORITY.LOW]: 'Низкий',
+  [PRIORITY.MEDIUM]: 'Средний',
+  [PRIORITY.HIGH]: 'Высокий',
+}
 const [title, titleAttrs] = defineField('title'),
   [description, descriptionAttrs] = defineField('description')
 const [assigneeId] = defineField('assigneeId'),
-  [dueDate] = defineField('dueDate')
+  [dueDate] = defineField('dueDate'),
+  [priority] = defineField('priority')
 const target = ref(props.columnId),
   deleting = ref(false)
 function toggleLabel(id: string) {
@@ -117,14 +124,26 @@ async function remove() {
             @update:model-value="dueDate = $event || null"
           />
         </div>
-        <label class="field">
-          {{ card ? 'Переместить в колонку' : 'Колонка' }}
-          <BaseSelect v-model="target" aria-label="Колонка">
-            <option v-for="column in board.columns" :key="column.id" :value="column.id">
-              {{ column.title }}
-            </option>
-          </BaseSelect>
-        </label>
+        <div class="form-row">
+          <label class="field">
+            Приоритет
+            <BaseSelect v-model="priority" aria-label="Приоритет">
+              <option :value="null">Не назначен</option>
+              <option v-for="(label, value) in priorityNames" :key="value" :value="value">
+                {{ label }}
+              </option>
+            </BaseSelect>
+          </label>
+          <label class="field">
+            {{ card ? 'Переместить в колонку' : 'Колонка' }}
+            <BaseSelect v-model="target" aria-label="Колонка">
+              <option v-for="column in board.columns" :key="column.id" :value="column.id">
+                {{ column.title }}
+              </option>
+            </BaseSelect>
+          </label>
+        </div>
+
         <div class="field">
           <span class="field-label">Метки</span>
           <div class="label-options">

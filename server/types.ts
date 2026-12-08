@@ -1,4 +1,4 @@
-import type { openDatabase } from './db.js'
+import type { openDatabase } from './db/index.js'
 import type { Permissions } from './permissions.js'
 import type { BoardEvents } from './realtime.js'
 

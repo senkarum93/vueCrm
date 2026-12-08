@@ -1,13 +1,6 @@
-import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import type Database from 'better-sqlite3'
 
-import Database from 'better-sqlite3'
-
-export function openDatabase(path: string) {
-  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
-  const db = new Database(path)
-  db.pragma('foreign_keys = ON')
-  db.pragma('journal_mode = WAL')
+export function createInitialSchema(db: Database.Database) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE COLLATE NOCASE, password TEXT NOT NULL
@@ -47,7 +40,5 @@ export function openDatabase(path: string) {
       label_id TEXT NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
       PRIMARY KEY(card_id, label_id)
     );
-    PRAGMA user_version = 1;
   `)
-  return db
 }

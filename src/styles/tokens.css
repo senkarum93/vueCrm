@@ -28,6 +28,9 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 140ms;
   --duration-enter: 180ms;
+  --high: #e23d2b;
+  --low: #3529e2;
+  --medium: #eee71a;
 }
 
 @media (max-width: 960px) {

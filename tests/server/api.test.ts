@@ -98,6 +98,27 @@ describe('Sessions and validation', () => {
 })
 
 describe('Boards, columns and cards', () => {
+  it('creates, updates and clears optional card priorities', async () => {
+    const { client, path, board } = await fixture()
+    const created = await client
+      .post(`${path}/cards`, { title: 'Priority', columnId: board.columns[0].id, priority: 'low' })
+      .expect(201)
+    const card = async () =>
+      ((await client.get(path).expect(200)).body as BoardDetail).cards.find(
+        (item) => item.id === created.body.id,
+      )!
+    expect((await card()).priority).toBe('low')
+    await client.patch(`${path}/cards/${created.body.id}`, { priority: 'high' }).expect(204)
+    expect(await card()).toMatchObject({ title: 'Priority', dueDate: null, priority: 'high' })
+    await client.patch(`${path}/cards/${created.body.id}`, { priority: null }).expect(204)
+    expect((await card()).priority).toBeNull()
+    const unassigned = await client
+      .post(`${path}/cards`, { title: 'No priority', columnId: board.columns[0].id })
+      .expect(201)
+    const detail = (await client.get(path).expect(200)).body as BoardDetail
+    expect(detail.cards.find((item) => item.id === unassigned.body.id)?.priority).toBeNull()
+  })
+
   it('persists board rename, sorts columns, rejects stale permutations and invalid dates', async () => {
     const { client, path, board } = await fixture()
     await client.patch(path, { title: 'Новое название' }).expect(204)

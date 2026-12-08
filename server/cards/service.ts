@@ -45,7 +45,12 @@ export function createCardService(
     validateReferences(boardId, data)
     const id = randomUUID()
     db.transaction(() => {
-      db.prepare('INSERT INTO cards VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+      db.prepare(
+        `
+        INSERT INTO cards (id, column_id, title, description, assignee_id, due_date, position, priority)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+      ).run(
         id,
         data.columnId,
         data.title,
@@ -53,6 +58,7 @@ export function createCardService(
         data.assigneeId,
         data.dueDate,
         cards.orderedIds(data.columnId).length,
+        data.priority,
       )
       cards.setLabels(id, data.labelIds)
     })()
@@ -67,7 +73,7 @@ export function createCardService(
     // Merge PATCH fields with the latest database state, never with a stale client snapshot.
     const current = db
       .prepare(
-        `SELECT title, description, assignee_id AS assigneeId, due_date AS dueDate
+        `SELECT title, description, assignee_id AS assigneeId, priority, due_date AS dueDate
       FROM cards WHERE id = ?`,
       )
       .get(cardId) as Omit<CardFields, 'labelIds'>
@@ -75,8 +81,15 @@ export function createCardService(
     validateReferences(boardId, merged)
     db.transaction(() => {
       db.prepare(
-        'UPDATE cards SET title = ?, description = ?, assignee_id = ?, due_date = ? WHERE id = ?',
-      ).run(merged.title, merged.description, merged.assigneeId, merged.dueDate, cardId)
+        'UPDATE cards SET title = ?, description = ?, assignee_id = ?, priority = ?, due_date = ? WHERE id = ?',
+      ).run(
+        merged.title,
+        merged.description,
+        merged.assigneeId,
+        merged.priority,
+        merged.dueDate,
+        cardId,
+      )
       cards.setLabels(cardId, merged.labelIds)
     })()
     events.boardChanged(boardId)

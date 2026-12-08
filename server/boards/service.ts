@@ -50,7 +50,7 @@ export function createBoardService({ db, permissions, events }: BoardServiceCont
     const cards = db
       .prepare(
         `SELECT c.id, c.column_id AS columnId, c.title, c.description,
-      c.assignee_id AS assigneeId, c.due_date AS dueDate, c.position FROM cards c
+      c.assignee_id AS assigneeId, c.priority, c.due_date AS dueDate, c.position FROM cards c
       JOIN columns col ON col.id = c.column_id WHERE col.board_id = ? ORDER BY c.position, c.id`,
       )
       .all(boardId) as Omit<Card, 'labelIds'>[]
