@@ -51,7 +51,7 @@ const date = computed(() =>
         {{ assignee.login.slice(0, 2).toUpperCase() }}
       </BaseAvatar>
     </div>
-    <div v-if="card.priority" class="card-priority" :class="card.priority">1</div>
+    <div v-if="card.priority" class="card-priority" :class="card.priority"></div>
   </button>
 </template>
 
