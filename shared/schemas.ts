@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { PRIORITY } from './types.js'
+
 export const titleSchema = z
   .string()
   .trim()
@@ -17,7 +19,7 @@ const cardFields = {
   title: titleSchema,
   description: z.string().max(10000, 'Максимум 10 000 символов'),
   assigneeId: z.string().min(1).nullable(),
-  priority: z.enum(['low', 'medium', 'high']).nullable(),
+  priority: z.enum(PRIORITY).nullable(),
   dueDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
