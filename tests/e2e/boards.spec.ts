@@ -69,12 +69,15 @@ test('registration, validation, login, board settings, labels, filters and card 
   ).toBeVisible()
   await closeModal(page)
   await page.getByRole('button', { name: 'Открыть карточку: Изучить Vue', exact: true }).click()
+  await page.getByRole('button', { name: 'Редактировать: Метки', exact: true }).click()
   await page.getByRole('checkbox', { name: 'Обучение', exact: true }).check()
-  await page
-    .getByRole('combobox', { name: 'Колонка', exact: true })
-    .selectOption({ label: 'В работе' })
   await page.getByRole('button', { name: 'Сохранить', exact: true }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Колонка', exact: true }).click()
+  await page.getByRole('option', { name: 'В работе', exact: true }).click()
+  await expect(page.getByRole('combobox', { name: 'Колонка', exact: true })).toContainText(
+    'В работе',
+  )
+  await closeModal(page)
   await expect(
     page
       .getByRole('region', { name: 'В работе', exact: true })
@@ -163,7 +166,10 @@ test('two users receive changes, reconnect, downgrade to reader and lose access 
     await memberPage
       .getByRole('button', { name: 'Открыть карточку: Первая общая карточка' })
       .click()
-    await expect(memberPage.getByRole('textbox', { name: 'Название', exact: true })).toBeDisabled()
+    await expect(memberPage.getByRole('dialog').getByRole('textbox')).toHaveCount(0)
+    await expect(
+      memberPage.getByRole('dialog').getByText('Доступ только для просмотра', { exact: true }),
+    ).toBeVisible()
     await closeModal(memberPage)
     await ownerPage
       .getByRole('button', { name: `Удалить участника ${member.login}`, exact: true })
@@ -212,18 +218,20 @@ test('drag and drop persists card and column order, deleting a populated column 
       .getByRole('region', { name: 'В работе', exact: true })
       .getByRole('button', { name: 'Открыть карточку: Перетащи меня' }),
   ).toBeVisible()
-  const handle = page.getByRole('region', { name: 'Готово', exact: true }).locator('.column-handle')
-  const before = page.getByRole('region', { name: 'Новые', exact: true })
-  const start = (await handle.boundingBox())!,
-    end = (await before.boundingBox())!
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(start.x - 20, start.y + 5, { steps: 5 })
-  await page.mouse.move(end.x + 10, end.y + 15, { steps: 25 })
-  await page.mouse.up()
-  await expect(page.locator('.kanban-column').nth(1)).toHaveAttribute('aria-label', 'Готово')
+  await page.getByRole('button', { name: 'Настройки доски', exact: true }).click()
+  await page.getByRole('button', { name: 'Колонки', exact: true }).click()
+  const completed = page
+    .getByRole('textbox', { name: 'Название колонки Готово', exact: true })
+    .locator('..')
+  const first = page
+    .getByRole('textbox', { name: 'Название колонки Новые', exact: true })
+    .locator('..')
+  await completed.locator('.column-handle').dragTo(first, { targetPosition: { x: 16, y: 4 } })
+  await expect(page.getByRole('dialog').getByRole('textbox').first()).toHaveValue('Готово')
+  await closeModal(page)
+  await expect(page.locator('.kanban-column').first()).toHaveAttribute('aria-label', 'Готово')
   await page.reload()
-  await expect(page.locator('.kanban-column').nth(1)).toHaveAttribute('aria-label', 'Готово')
+  await expect(page.locator('.kanban-column').first()).toHaveAttribute('aria-label', 'Готово')
   await page.getByRole('button', { name: 'Настройки доски', exact: true }).click()
   await page.getByRole('button', { name: 'Колонки', exact: true }).click()
   await page.getByRole('button', { name: 'Удалить колонку В работе', exact: true }).click()
