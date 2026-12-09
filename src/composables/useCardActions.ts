@@ -3,8 +3,8 @@ import {
   type CreateCardInput,
   type MoveCardInput,
   type UpdateCardInput,
-} from '../api/cards'
-import { useBoardMutation } from './useBoardMutation'
+} from '@/api/cards'
+import { useBoardMutation } from '@/composables/useBoardMutation'
 
 export function useCardActions(boardId: string) {
   const { run, busy } = useBoardMutation(boardId)

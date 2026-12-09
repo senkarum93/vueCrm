@@ -3,9 +3,9 @@ import { MoreHorizontal } from 'lucide-vue-next'
 import { ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 
-import type { Card, Column } from '../../../shared/types'
-import BaseButton from '../ui/BaseButton.vue'
-import CardTile from './CardTile.vue'
+import type { Card, Column } from '@shared/types'
+import CardTile from '@/components/board/CardTile.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const props = defineProps<{
   column: Column

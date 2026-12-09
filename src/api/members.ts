@@ -1,5 +1,5 @@
-import type { Role } from '../../shared/types'
-import { api } from './client'
+import type { Role } from '@shared/types'
+import { api } from '@/api/client'
 
 export type AssignableRole = Exclude<Role, 'owner'>
 

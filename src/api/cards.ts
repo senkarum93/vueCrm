@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
-import type { cardPatchSchema, cardSchema } from '../../shared/schemas'
-import { api } from './client'
+import type { cardPatchSchema, cardSchema } from '@shared/schemas'
+import { api } from '@/api/client'
 
 export type CreateCardInput = z.input<typeof cardSchema> & { columnId: string }
 export type UpdateCardInput = z.input<typeof cardPatchSchema>

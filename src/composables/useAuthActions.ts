@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/vue-query'
 
-import { authApi, type AuthCredentials } from '../api/auth'
-import { queryClient } from '../lib/query'
+import { authApi, type AuthCredentials } from '@/api/auth'
+import { queryClient } from '@/lib/query'
 
 export function useAuthActions() {
   const authenticate = useMutation({

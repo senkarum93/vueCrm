@@ -1,4 +1,4 @@
-import { PRIORITY } from '../../shared/types'
+import { PRIORITY } from '@shared/types'
 
 export const priorityNames: Record<PRIORITY, string> = {
   [PRIORITY.LOW]: 'Низкий',

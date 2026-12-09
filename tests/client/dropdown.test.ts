@@ -2,9 +2,9 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, ref } from 'vue'
 
-import BaseDropdown from '../../src/components/ui/BaseDropdown.vue'
-import BaseModal from '../../src/components/ui/BaseModal.vue'
-import InlineTextEditor from '../../src/components/ui/InlineTextEditor.vue'
+import BaseDropdown from '@/components/ui/BaseDropdown.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import InlineTextEditor from '@/components/ui/InlineTextEditor.vue'
 
 const wrappers: VueWrapper[] = []
 afterEach(() => {

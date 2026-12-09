@@ -1,5 +1,5 @@
-import type { Board, BoardDetail } from '../../shared/types'
-import { api } from './client'
+import type { Board, BoardDetail } from '@shared/types'
+import { api } from '@/api/client'
 
 export interface CreateBoardInput {
   title: string

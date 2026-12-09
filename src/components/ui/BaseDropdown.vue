@@ -3,7 +3,7 @@ import { onClickOutside, useEventListener } from '@vueuse/core'
 import { Check, ChevronDown } from 'lucide-vue-next'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 
-import type { DropdownOption } from './dropdown'
+import type { DropdownOption } from '@/components/ui/dropdown'
 
 const props = withDefaults(
   defineProps<{

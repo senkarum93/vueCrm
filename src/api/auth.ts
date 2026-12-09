@@ -1,8 +1,8 @@
 import type { z } from 'zod'
 
-import type { authSchema } from '../../shared/schemas'
-import type { User } from '../../shared/types'
-import { api } from './client'
+import type { authSchema } from '@shared/schemas'
+import type { User } from '@shared/types'
+import { api } from '@/api/client'
 
 export type AuthCredentials = z.input<typeof authSchema>
 

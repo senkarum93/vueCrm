@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 
-import { usersApi } from '../api/users'
+import { usersApi } from '@/api/users'
 
 export function useUserSearch(
   query: MaybeRefOrGetter<string>,

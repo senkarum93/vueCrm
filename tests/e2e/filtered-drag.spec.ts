@@ -1,6 +1,6 @@
 import { expect, type Locator, test } from '@playwright/test'
 
-import type { BoardDetail } from '../../shared/types'
+import type { BoardDetail } from '@shared/types'
 
 async function drag(card: Locator, target: Locator, edge: 'before' | 'after') {
   await target.hover()

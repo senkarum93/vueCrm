@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { authSchema } from '../../shared/schemas.js'
-import type { User } from '../../shared/types.js'
+import { authSchema } from '@shared/schemas.js'
+import type { User } from '@shared/types.js'
+
 import { fail } from '../http/errors.js'
 import type { AppDatabase } from '../types.js'
 import { hashPassword, verifyPassword } from './passwords.js'

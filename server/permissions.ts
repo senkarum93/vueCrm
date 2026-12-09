@@ -1,4 +1,5 @@
-import { canEdit, canManage, type Role } from '../shared/types.js'
+import { canEdit, canManage, type Role } from '@shared/types.js'
+
 import { fail } from './http/errors.js'
 import type { AppDatabase } from './types.js'
 

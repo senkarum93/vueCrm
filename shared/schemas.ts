@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { PRIORITY } from './types.js'
+import { PRIORITY } from '@shared/types.js'
 
 export const titleSchema = z
   .string()

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import type { Role } from '../../shared/types.js'
+import type { Role } from '@shared/types.js'
+
 import { fail } from '../http/errors.js'
 import type { BoardServiceContext } from '../types.js'
 

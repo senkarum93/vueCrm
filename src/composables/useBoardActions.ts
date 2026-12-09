@@ -1,8 +1,8 @@
-import { boardsApi } from '../api/boards'
-import { columnsApi } from '../api/columns'
-import { type CreateLabelInput, labelsApi } from '../api/labels'
-import { type AssignableRole, membersApi } from '../api/members'
-import { useBoardMutation } from './useBoardMutation'
+import { boardsApi } from '@/api/boards'
+import { columnsApi } from '@/api/columns'
+import { type CreateLabelInput, labelsApi } from '@/api/labels'
+import { type AssignableRole, membersApi } from '@/api/members'
+import { useBoardMutation } from '@/composables/useBoardMutation'
 
 export function useBoardActions(boardId: string) {
   const { run, busy } = useBoardMutation(boardId)

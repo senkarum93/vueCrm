@@ -1,4 +1,4 @@
-import type { Card } from '../../shared/types'
+import type { Card } from '@shared/types'
 
 export interface CardFilters {
   q: string

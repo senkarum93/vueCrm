@@ -25,8 +25,8 @@ void columns
   it('resolves Vue SFCs, valid type imports and server .js-to-.ts imports', async () => {
     const [vue] = await eslint.lintText(
       `<script setup lang="ts">
-import type { Column } from '../../../shared/types'
-import BaseButton from '../ui/BaseButton.vue'
+import type { Column } from '@shared/types'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const columns: Column[] = []
 void columns
@@ -42,6 +42,24 @@ void columns
       ['import/no-unresolved', 'project/no-unresolved-type-imports'].includes(m.ruleId ?? ''),
     )
     expect(importErrors).toEqual([])
+  })
+
+  it('reports unresolved aliases in type imports and Vue component imports', async () => {
+    const [result] = await eslint.lintText(
+      `<script setup lang="ts">
+import type { Missing } from '@shared/missing-types'
+import MissingButton from '@/components/ui/MissingButton.vue'
+
+const value: Missing | null = null
+void value
+</script>
+<template><MissingButton /></template>`,
+      { filePath },
+    )
+    expect(
+      result.messages.some((message) => message.ruleId === 'project/no-unresolved-type-imports'),
+    ).toBe(true)
+    expect(result.messages.some((message) => message.ruleId === 'import/no-unresolved')).toBe(true)
   })
 
   it('autofixes import order and a blank line before Vue setup code', async () => {

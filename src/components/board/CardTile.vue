@@ -2,10 +2,10 @@
 import { AlignLeft, CalendarDays } from 'lucide-vue-next'
 import { computed, inject } from 'vue'
 
-import type { Card } from '../../../shared/types'
-import { boardContext } from '../../lib/boardContext'
-import BaseAvatar from '../ui/BaseAvatar.vue'
-import BaseBadge from '../ui/BaseBadge.vue'
+import type { Card } from '@shared/types'
+import BaseAvatar from '@/components/ui/BaseAvatar.vue'
+import BaseBadge from '@/components/ui/BaseBadge.vue'
+import { boardContext } from '@/lib/boardContext'
 
 const props = defineProps<{ card: Card }>()
 defineEmits<{ openCard: [card: Card] }>()

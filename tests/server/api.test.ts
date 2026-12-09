@@ -7,8 +7,9 @@ import { io as connect, type Socket } from 'socket.io-client'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import type { BoardDetail, Role } from '@shared/types'
+
 import { createApp } from '../../server/app'
-import type { BoardDetail, Role } from '../../shared/types'
 
 let runtime: ReturnType<typeof createApp>
 const sockets: Socket[] = []

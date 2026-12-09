@@ -55,7 +55,12 @@ export default defineConfig(
         'error',
         { count: 1, exactCount: true, considerComments: true },
       ],
-      'simple-import-sort/imports': 'error',
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [['^\u0000'], ['^node:'], ['^@?\\w'], ['^'], ['^@shared/', '^@/'], ['^\\.']],
+        },
+      ],
     },
   },
   {

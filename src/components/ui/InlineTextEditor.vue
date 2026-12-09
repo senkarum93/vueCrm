@@ -2,7 +2,7 @@
 import { Pencil } from 'lucide-vue-next'
 import { nextTick, ref, useId, watch } from 'vue'
 
-import BaseButton from './BaseButton.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 
 const props = withDefaults(
   defineProps<{

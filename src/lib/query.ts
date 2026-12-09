@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/vue-query'
 
-import { authApi } from '../api/auth'
-import { ApiError } from '../api/client'
+import { authApi } from '@/api/auth'
+import { ApiError } from '@/api/client'
 
 export const queryClient = new QueryClient({
   defaultOptions: {

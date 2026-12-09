@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Card } from '../../shared/types'
-import { getCardDropPosition } from '../../src/lib/cardOrder'
+import type { Card } from '@shared/types'
+import { getCardDropPosition } from '@/lib/cardOrder'
 
 function column(ids: string[], columnId = 'target'): Card[] {
   return ids.map((id, position) => ({

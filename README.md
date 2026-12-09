@@ -104,6 +104,19 @@ src/
 
 `BaseButton` передаёт нативные атрибуты и события, включая `type` и `disabled`; без `type` сохраняет обычное поведение HTML-кнопки (`submit` внутри формы). Для действий, не отправляющих форму, указывай `type="button"`. `BaseSelect` поддерживает `v-model` и управляемое значение через `:model-value` с нативным `@change`, включая откат роли после отказа сервера.
 
+### Алиасы импортов
+
+- `@/…` указывает на `src/`.
+- `@shared/…` указывает на `shared/` и работает также в серверном коде.
+
+```ts
+import type { Card } from '@shared/types'
+import BaseDropdown from '@/components/ui/BaseDropdown.vue'
+import { useCardActions } from '@/composables/useCardActions'
+```
+
+Алиасы настроены в `tsconfig.json` и Vite. Vitest наследует конфигурацию Vite, ESLint разрешает импорты через TypeScript-конфигурацию, а сервер запускается через `tsx`, поддерживающий эти пути. В серверных ESM-импортах сохраняется расширение `.js`, например `@shared/types.js`. Настройки VS Code предлагают импорты через алиасы; сортировка отделяет их от внешних пакетов.
+
 ### Клиентский API
 
 HTTP-запросы находятся в `src/api/`, отдельно от компонентов:

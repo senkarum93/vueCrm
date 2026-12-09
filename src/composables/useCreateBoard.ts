@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/vue-query'
 
-import { boardsApi, type CreateBoardInput } from '../api/boards'
-import { queryClient } from '../lib/query'
+import { boardsApi, type CreateBoardInput } from '@/api/boards'
+import { queryClient } from '@/lib/query'
 
 export function useCreateBoard() {
   const mutation = useMutation({

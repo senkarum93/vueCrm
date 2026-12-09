@@ -4,14 +4,14 @@ import { useForm } from 'vee-validate'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { authSchema } from '../../shared/schemas'
-import BaseAvatar from '../components/ui/BaseAvatar.vue'
-import BaseBadge from '../components/ui/BaseBadge.vue'
-import BaseBrand from '../components/ui/BaseBrand.vue'
-import BaseButton from '../components/ui/BaseButton.vue'
-import BaseField from '../components/ui/BaseField.vue'
-import { useAuthActions } from '../composables/useAuthActions'
-import { toFormSchema } from '../lib/formSchema'
+import { authSchema } from '@shared/schemas'
+import BaseAvatar from '@/components/ui/BaseAvatar.vue'
+import BaseBadge from '@/components/ui/BaseBadge.vue'
+import BaseBrand from '@/components/ui/BaseBrand.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseField from '@/components/ui/BaseField.vue'
+import { useAuthActions } from '@/composables/useAuthActions'
+import { toFormSchema } from '@/lib/formSchema'
 
 const registering = ref(false)
 const error = ref('')

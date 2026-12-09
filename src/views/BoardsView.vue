@@ -3,15 +3,15 @@ import { ArrowUpRight, LayoutGrid, PanelsTopLeft, Plus, Users } from 'lucide-vue
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { roleNames } from '../../shared/types'
-import BaseBadge from '../components/ui/BaseBadge.vue'
-import BaseButton from '../components/ui/BaseButton.vue'
-import BaseField from '../components/ui/BaseField.vue'
-import BaseModal from '../components/ui/BaseModal.vue'
-import BaseModalFooter from '../components/ui/BaseModalFooter.vue'
-import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
-import { useBoards } from '../composables/useBoards'
-import { useCreateBoard } from '../composables/useCreateBoard'
+import { roleNames } from '@shared/types'
+import BaseBadge from '@/components/ui/BaseBadge.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseField from '@/components/ui/BaseField.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import BaseModalFooter from '@/components/ui/BaseModalFooter.vue'
+import WorkspaceHeader from '@/components/ui/WorkspaceHeader.vue'
+import { useBoards } from '@/composables/useBoards'
+import { useCreateBoard } from '@/composables/useCreateBoard'
 
 const router = useRouter()
 const creating = ref(false)

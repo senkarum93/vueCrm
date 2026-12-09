@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { cardPatchSchema, cardSchema } from '../../shared/schemas.js'
-import { canEdit } from '../../shared/types.js'
+import { cardPatchSchema, cardSchema } from '@shared/schemas.js'
+import { canEdit } from '@shared/types.js'
+
 import type { ColumnRepository } from '../columns/repository.js'
 import { fail } from '../http/errors.js'
 import type { BoardServiceContext } from '../types.js'

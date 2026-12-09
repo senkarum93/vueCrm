@@ -1,4 +1,4 @@
-import type { Card } from '../../shared/types'
+import type { Card } from '@shared/types'
 
 /** Translate a drop in a filtered list into a position in the full destination column. */
 export function getCardDropPosition(

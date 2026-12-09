@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SidebarToggle from './SidebarToggle.vue'
+import SidebarToggle from '@/components/ui/SidebarToggle.vue'
 
 defineProps<{ title: string }>()
 </script>

@@ -2,8 +2,8 @@
 import { X } from 'lucide-vue-next'
 import { nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 
-import BaseButton from './BaseButton.vue'
-import BaseModalFooter from './BaseModalFooter.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseModalFooter from '@/components/ui/BaseModalFooter.vue'
 
 const props = defineProps<{
   title: string

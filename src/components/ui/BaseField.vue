@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 
-import BaseInput from './BaseInput.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
 
 defineOptions({ inheritAttrs: false })
 defineProps<{ label: string; error?: string; multiline?: boolean }>()

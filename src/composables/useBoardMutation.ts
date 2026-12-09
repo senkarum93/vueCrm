@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/vue-query'
 
-import { queryClient } from '../lib/query'
-import { useUiStore } from '../stores/ui'
+import { queryClient } from '@/lib/query'
+import { useUiStore } from '@/stores/ui'
 
 /** Shared mutation lifecycle; domain composables supply typed API operations. */
 export function useBoardMutation(boardId: string) {

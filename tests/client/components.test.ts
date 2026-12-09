@@ -2,14 +2,14 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
-import { authSchema, cardSchema } from '../../shared/schemas'
-import type { Card } from '../../shared/types'
-import BaseButton from '../../src/components/ui/BaseButton.vue'
-import BaseField from '../../src/components/ui/BaseField.vue'
-import BaseModal from '../../src/components/ui/BaseModal.vue'
-import BaseSelect from '../../src/components/ui/BaseSelect.vue'
-import { filterCards } from '../../src/composables/useCardFilters'
-import { toFormSchema } from '../../src/lib/formSchema'
+import { authSchema, cardSchema } from '@shared/schemas'
+import type { Card } from '@shared/types'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseField from '@/components/ui/BaseField.vue'
+import BaseModal from '@/components/ui/BaseModal.vue'
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import { filterCards } from '@/composables/useCardFilters'
+import { toFormSchema } from '@/lib/formSchema'
 
 const wrappers: VueWrapper[] = []
 afterEach(() => {

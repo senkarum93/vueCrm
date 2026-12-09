@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-import type { BoardDetail } from '../../shared/types'
+import type { BoardDetail } from '@shared/types'
 
 async function fixture(page: Page) {
   const login = `detail_${Date.now().toString(36)}`

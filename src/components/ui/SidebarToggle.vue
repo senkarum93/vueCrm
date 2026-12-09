@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 
-import { useUiStore } from '../../stores/ui'
-import BaseButton from './BaseButton.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
 </script>
