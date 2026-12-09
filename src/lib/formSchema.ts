@@ -8,7 +8,9 @@ export function toFormSchema<T extends z.ZodType>(schema: T): TypedSchema<z.inpu
     __type: 'VVTypedSchema',
     async parse(values) {
       const result = await schema.safeParseAsync(values)
-      if (result.success) return { value: result.data, errors: [] }
+      if (result.success) {
+        return { value: result.data, errors: [] }
+      }
       const byPath = new Map<string, string[]>()
       for (const issue of result.error.issues) {
         const path = issue.path

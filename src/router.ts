@@ -15,8 +15,12 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   try {
     await queryClient.ensureQueryData(sessionQuery)
-    if (to.path === '/auth') return '/'
+    if (to.path === '/auth') {
+      return '/'
+    }
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401 && to.path !== '/auth') return '/auth'
+    if (error instanceof ApiError && error.status === 401 && to.path !== '/auth') {
+      return '/auth'
+    }
   }
 })

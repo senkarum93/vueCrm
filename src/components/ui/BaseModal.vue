@@ -5,14 +5,21 @@ import { nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import BaseButton from './BaseButton.vue'
 import BaseModalFooter from './BaseModalFooter.vue'
 
-const props = defineProps<{ title: string; busy?: boolean; wide?: boolean }>()
+const props = defineProps<{
+  title: string
+  busy?: boolean
+  wide?: boolean
+  size?: 'default' | 'wide' | 'large'
+}>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLElement>(),
   titleId = useId()
 let previous: HTMLElement | null = null
 let oldOverflow = ''
 function close() {
-  if (!props.busy) emit('close')
+  if (!props.busy) {
+    emit('close')
+  }
 }
 const focusable = () => [
   ...(dialog.value?.querySelectorAll<HTMLElement>(
@@ -24,7 +31,9 @@ function keydown(event: KeyboardEvent) {
     event.preventDefault()
     close()
   }
-  if (event.key !== 'Tab') return
+  if (event.key !== 'Tab') {
+    return
+  }
   const elements = focusable(),
     first = elements[0],
     last = elements.at(-1)
@@ -70,13 +79,18 @@ onBeforeUnmount(() => {
         ref="dialog"
         role="dialog"
         aria-modal="true"
-        :aria-labelledby="titleId"
+        :aria-labelledby="$slots.title ? undefined : titleId"
+        :aria-label="$slots.title ? title : undefined"
         tabindex="-1"
         class="modal"
-        :class="{ wide }"
+        :class="{ wide: wide || size === 'wide', large: size === 'large' }"
       >
         <header class="modal-head">
-          <h2 :id="titleId">{{ title }}</h2>
+          <div class="modal-title">
+            <slot name="title">
+              <h2 :id="titleId">{{ title }}</h2>
+            </slot>
+          </div>
           <BaseButton variant="icon" aria-label="Закрыть" :disabled="busy" @click="close">
             <X :size="18" />
           </BaseButton>
@@ -91,6 +105,13 @@ onBeforeUnmount(() => {
 <style scoped>
 .modal.wide {
   width: 640px;
+}
+.modal.large {
+  width: 800px;
+}
+.modal-title {
+  flex: 1;
+  min-width: 0;
 }
 .modal-backdrop {
   position: fixed;
@@ -116,7 +137,7 @@ onBeforeUnmount(() => {
 }
 .modal-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 24px;

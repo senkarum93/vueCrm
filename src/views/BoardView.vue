@@ -4,11 +4,12 @@ import { Plus, RefreshCw, Search, Settings2, SlidersHorizontal, Users, X } from 
 import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { BoardDetail, Card } from '../../shared/types'
+import type { BoardDetail } from '../../shared/types'
 import { canEdit, canManage } from '../../shared/types'
 import BoardColumn from '../components/board/BoardColumn.vue'
 import BoardSettings from '../components/board/BoardSettings.vue'
-import CardModal from '../components/board/CardModal.vue'
+import CreateCard from '../components/board/CardModals/CreateCard.vue'
+import ViewCard from '../components/board/CardModals/ViewCard.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BaseInput from '../components/ui/BaseInput.vue'
 import BaseSelect from '../components/ui/BaseSelect.vue'
@@ -36,8 +37,12 @@ const { execute, busy } = useBoardActions(id)
 const editable = computed(() => !!board.value && canEdit(board.value.role))
 const manageable = computed(() => !!board.value && canManage(board.value.role))
 const filtersOpen = ref(false)
-const settings = ref(''),
-  modal = ref<{ card?: Card; columnId: string } | null>(null)
+const settings = ref('')
+const isCreatingCard = ref(false)
+const selectedCardId = ref<string | null>(null)
+const selectedCard = computed(() =>
+  board.value?.cards.find((card) => card.id === selectedCardId.value),
+)
 
 function queryValue(key: string) {
   const value = route.query[key]
@@ -60,7 +65,9 @@ function inputFilter(key: string, event: Event) {
   setFilter(key, (event.target as HTMLInputElement).value)
 }
 async function move(cardId: string, columnId: string, visibleIndex: number) {
-  if (!board.value) return
+  if (!board.value) {
+    return
+  }
   const position = getCardDropPosition(
     board.value.cards,
     visibleCards.value,
@@ -71,12 +78,22 @@ async function move(cardId: string, columnId: string, visibleIndex: number) {
   await execute(`/cards/${cardId}/move`, 'POST', { columnId, position })
 }
 watch(error, (value) => {
-  if (value) modal.value = null
+  if (value) {
+    isCreatingCard.value = false
+    selectedCardId.value = null
+  }
 })
 watch(board, (value) => {
-  if (value?.role === 'reader') settings.value = ''
-  if (modal.value?.card && value && !value.cards.some((c) => c.id === modal.value?.card?.id))
-    modal.value = null
+  if (value?.role === 'reader') {
+    settings.value = ''
+  }
+  if (
+    selectedCardId.value !== null &&
+    value &&
+    !value.cards.some((card) => card.id === selectedCardId.value)
+  ) {
+    selectedCardId.value = null
+  }
 })
 </script>
 
@@ -124,7 +141,7 @@ watch(board, (value) => {
             variant="primary"
             size="small"
             :disabled="!board.columns.length || busy"
-            @click="modal = { columnId: board.columns[0].id }"
+            @click="isCreatingCard = true"
           >
             <Plus :size="16" />
             Карточка
@@ -220,8 +237,7 @@ watch(board, (value) => {
           :manageable="manageable"
           :filtered="filtered"
           :busy="busy"
-          @open="modal = { card: $event, columnId: $event.columnId }"
-          @add="modal = { columnId: $event }"
+          @open-card="selectedCardId = $event.id"
           @settings="settings = 'columns'"
           @move="move"
         />
@@ -230,12 +246,12 @@ watch(board, (value) => {
         На этой доске пока нет колонок.
       </div>
     </div>
-    <CardModal
-      v-if="modal"
+    <CreateCard v-if="isCreatingCard" :board="board" @close="isCreatingCard = false" />
+    <ViewCard
+      v-if="selectedCard"
       :board="board"
-      :card="modal.card"
-      :column-id="modal.columnId"
-      @close="modal = null"
+      :card="selectedCard"
+      @close="selectedCardId = null"
     />
     <BoardSettings
       v-if="settings && manageable"

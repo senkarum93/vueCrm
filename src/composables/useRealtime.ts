@@ -15,8 +15,11 @@ export function useRealtime(user: Ref<User | undefined>) {
     if (typeof boardId === 'string') {
       socket.emit('board:join', boardId, (result: { ok: boolean }) => {
         // Fetch after joining so an update between initial fetch and join is never lost.
-        if (result.ok) void queryClient.invalidateQueries({ queryKey: ['board', boardId] })
-        else void queryClient.refetchQueries({ queryKey: ['board', boardId] })
+        if (result.ok) {
+          void queryClient.invalidateQueries({ queryKey: ['board', boardId] })
+        } else {
+          void queryClient.refetchQueries({ queryKey: ['board', boardId] })
+        }
       })
     }
   }
@@ -52,15 +55,21 @@ export function useRealtime(user: Ref<User | undefined>) {
       if (value) {
         ui.connection = 'connecting'
         socket.connect()
-      } else socket.disconnect()
+      } else {
+        socket.disconnect()
+      }
     },
     { immediate: true },
   )
   watch(
     () => router.currentRoute.value.params.boardId,
     (next, previous) => {
-      if (previous) socket.emit('board:leave', previous)
-      if (next && socket.connected) join()
+      if (previous) {
+        socket.emit('board:leave', previous)
+      }
+      if (next && socket.connected) {
+        join()
+      }
     },
   )
   onScopeDispose(() => {

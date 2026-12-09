@@ -25,24 +25,31 @@ export function createMemberService({ db, permissions, events }: BoardServiceCon
     ) {
       fail(403, 'Нельзя изменить права этого участника')
     }
-    if (!db.prepare('SELECT id FROM users WHERE id = ?').get(userId))
+    if (!db.prepare('SELECT id FROM users WHERE id = ?').get(userId)) {
       fail(404, 'Пользователь не найден')
-    if (remove && !existingRole) fail(404, 'Участник не найден')
+    }
+    if (remove && !existingRole) {
+      fail(404, 'Участник не найден')
+    }
     db.transaction(() => {
-      if (remove)
+      if (remove) {
         db.prepare('DELETE FROM members WHERE board_id = ? AND user_id = ?').run(boardId, userId)
-      else
+      } else {
         db.prepare(
           `INSERT INTO members VALUES (?, ?, ?) ON CONFLICT(board_id, user_id)
         DO UPDATE SET role = excluded.role`,
         ).run(boardId, userId, nextRole)
-      if (remove || nextRole === 'reader')
+      }
+      if (remove || nextRole === 'reader') {
         db.prepare(
           `UPDATE cards SET assignee_id = NULL WHERE assignee_id = ?
         AND column_id IN (SELECT id FROM columns WHERE board_id = ?)`,
         ).run(userId, boardId)
+      }
     })()
-    if (remove) events.memberRemoved(boardId, userId)
+    if (remove) {
+      events.memberRemoved(boardId, userId)
+    }
     events.boardsChanged(userId)
     events.boardChanged(boardId)
   }

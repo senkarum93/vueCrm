@@ -11,7 +11,9 @@ export type BoardParams<Resource extends string = never> = { boardId: string } &
 
 export function createOriginPolicy(production = false) {
   return (origin: string | undefined, host: string | undefined) => {
-    if (!origin) return true // Non-browser API clients do not send Origin.
+    if (!origin) {
+      return true
+    } // Non-browser API clients do not send Origin.
     return (
       origin === `http://${host}` ||
       origin === `https://${host}` ||
@@ -37,7 +39,9 @@ export function requireJsonOrigin(
 export function requireSession(sessions: SessionService): RequestHandler {
   return (req, res, next) => {
     const found = sessions.find(req.headers.cookie)
-    if (!found) return next(new HttpError(401, 'Войдите в аккаунт'))
+    if (!found) {
+      return next(new HttpError(401, 'Войдите в аккаунт'))
+    }
     res.locals.user = found
     next()
   }

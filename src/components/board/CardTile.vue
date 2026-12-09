@@ -8,7 +8,7 @@ import BaseAvatar from '../ui/BaseAvatar.vue'
 import BaseBadge from '../ui/BaseBadge.vue'
 
 const props = defineProps<{ card: Card }>()
-defineEmits<{ open: [card: Card] }>()
+defineEmits<{ openCard: [card: Card] }>()
 const board = inject(boardContext)!
 const labels = computed(
   () => board.value?.labels.filter((label) => props.card.labelIds.includes(label.id)) ?? [],
@@ -33,7 +33,7 @@ const date = computed(() =>
   <button
     class="card-tile"
     :aria-label="`Открыть карточку: ${card.title}`"
-    @click="$emit('open', card)"
+    @click="$emit('openCard', card)"
   >
     <div v-if="labels.length" class="card-labels">
       <BaseBadge v-for="label in labels" :key="label.id" kind="label" :color="label.color">

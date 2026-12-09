@@ -16,7 +16,9 @@ export function fail(status: number, message: string): never {
 
 // Express distinguishes error middleware by its four-argument signature.
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, next) => {
-  if (res.headersSent) return next(error)
+  if (res.headersSent) {
+    return next(error)
+  }
   if (error instanceof z.ZodError) {
     res.status(400).json({ message: error.issues[0]?.message ?? 'Неверные данные' })
     return

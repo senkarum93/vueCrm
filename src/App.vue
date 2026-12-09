@@ -40,17 +40,22 @@ watch(
   async (expanded) => {
     const focusWasInSidebar = sidebar.value?.contains(document.activeElement)
     await nextTick()
-    if (expanded && ui.isMobile)
+    if (expanded && ui.isMobile) {
       sidebar.value?.querySelector<HTMLButtonElement>('.sidebar-toggle')?.focus()
-    else if (!expanded && focusWasInSidebar)
+    } else if (!expanded && focusWasInSidebar) {
       main.value?.querySelector<HTMLButtonElement>('.sidebar-toggle')?.focus()
+    }
   },
 )
 onKeyStroke('Escape', () => ui.closeMobileSidebar())
 onKeyStroke('Tab', (event) => {
-  if (!ui.isMobile || !ui.sidebarExpanded) return
+  if (!ui.isMobile || !ui.sidebarExpanded) {
+    return
+  }
   const controls = sidebar.value?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')
-  if (!controls?.length) return
+  if (!controls?.length) {
+    return
+  }
   const first = controls[0],
     last = controls[controls.length - 1]
   if (event.shiftKey && document.activeElement === first) {
@@ -73,7 +78,9 @@ async function logout() {
 }
 let redirecting = false
 function expired() {
-  if (route.path === '/auth' || redirecting) return
+  if (route.path === '/auth' || redirecting) {
+    return
+  }
   redirecting = true
   queryClient.clear()
   void router.replace('/auth').finally(() => {
@@ -81,7 +88,9 @@ function expired() {
   })
 }
 watch(sessionError, (error) => {
-  if (error instanceof ApiError && error.status === 401) expired()
+  if (error instanceof ApiError && error.status === 401) {
+    expired()
+  }
 })
 onMounted(() => window.addEventListener('session:expired', expired))
 onBeforeUnmount(() => window.removeEventListener('session:expired', expired))

@@ -13,7 +13,9 @@ const directories: string[] = []
 const databases: Database.Database[] = []
 afterEach(() => {
   databases.splice(0).forEach((db) => {
-    if (db.open) db.close()
+    if (db.open) {
+      db.close()
+    }
   })
   directories.splice(0).forEach((directory) => rmSync(directory, { recursive: true, force: true }))
 })

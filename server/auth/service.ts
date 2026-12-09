@@ -11,8 +11,9 @@ import { hashPassword, verifyPassword } from './passwords.js'
 export function createAuthService(db: AppDatabase) {
   function register(input: unknown): User {
     const data = authSchema.parse(input)
-    if (db.prepare('SELECT id FROM users WHERE login = ?').get(data.login))
+    if (db.prepare('SELECT id FROM users WHERE login = ?').get(data.login)) {
       fail(409, 'Логин уже занят')
+    }
     const id = randomUUID()
     db.prepare('INSERT INTO users VALUES (?, ?, ?)').run(
       id,
@@ -27,7 +28,9 @@ export function createAuthService(db: AppDatabase) {
     const found = db.prepare('SELECT * FROM users WHERE login = ?').get(data.login) as
       (User & { password: string }) | undefined
     const valid = verifyPassword(data.password, found?.password)
-    if (!found || !valid) fail(401, 'Неверный логин или пароль')
+    if (!found || !valid) {
+      fail(401, 'Неверный логин или пароль')
+    }
     return { id: found.id, login: found.login }
   }
 

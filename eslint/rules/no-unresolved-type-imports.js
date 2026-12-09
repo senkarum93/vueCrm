@@ -9,7 +9,9 @@ export function noUnresolvedTypeImports(resolver) {
     },
     create(context) {
       function check(node) {
-        if (!node.source || (node.importKind !== 'type' && node.exportKind !== 'type')) return
+        if (!node.source || (node.importKind !== 'type' && node.exportKind !== 'type')) {
+          return
+        }
         const result = resolver.resolve(node.source.value, context.filename)
         if (!result.found) {
           context.report({

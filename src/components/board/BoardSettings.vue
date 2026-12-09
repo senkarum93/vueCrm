@@ -38,7 +38,9 @@ const localColumns = ref<Column[]>([]),
 watch(
   [() => props.board.columns, dragging],
   () => {
-    if (!dragging.value) localColumns.value = [...(props.board.columns ?? [])]
+    if (!dragging.value) {
+      localColumns.value = [...(props.board.columns ?? [])]
+    }
   },
   { immediate: true },
 )
@@ -89,17 +91,26 @@ async function addMember() {
 async function changeRole(member: Member, event: Event) {
   const select = event.target as HTMLSelectElement
   const ok = await execute('/members', 'PUT', { userId: member.id, role: select.value })
-  if (!ok) select.value = member.role
+  if (!ok) {
+    select.value = member.role
+  }
 }
 async function removeMember(id: string) {
-  if (await execute(`/members/${id}`, 'DELETE')) confirmingMember.value = ''
+  if (await execute(`/members/${id}`, 'DELETE')) {
+    confirmingMember.value = ''
+  }
 }
 async function addColumn() {
-  if (await execute('/columns', 'POST', { title: newColumn.value })) newColumn.value = ''
+  if (await execute('/columns', 'POST', { title: newColumn.value })) {
+    newColumn.value = ''
+  }
 }
 async function deleteColumn(id: string) {
-  if (await execute(`/columns/${id}`, 'DELETE', { targetColumnId: targets.value[id] || undefined }))
+  if (
+    await execute(`/columns/${id}`, 'DELETE', { targetColumnId: targets.value[id] || undefined })
+  ) {
     confirmingColumn.value = ''
+  }
 }
 async function orderColumns() {
   await execute('/columns/order', 'PUT', { ids: localColumns.value.map((c) => c.id) })
@@ -108,8 +119,9 @@ async function orderColumns() {
 const labelName = ref(''),
   labelColor = ref('sage')
 async function addLabel() {
-  if (await execute('/labels', 'POST', { name: labelName.value, color: labelColor.value }))
+  if (await execute('/labels', 'POST', { name: labelName.value, color: labelColor.value })) {
     labelName.value = ''
+  }
 }
 async function deleteBoard() {
   if (await execute('', 'DELETE')) {

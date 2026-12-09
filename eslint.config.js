@@ -98,4 +98,11 @@ export default defineConfig(
   },
   // Prettier owns formatting; ESLint owns correctness and Vue conventions.
   prettier,
+  {
+    files: ['**/*.{js,mjs,cjs,ts,vue}'],
+    rules: {
+      // Require blocks; Prettier formats their braces and line breaks.
+      curly: ['error', 'all'],
+    },
+  },
 )

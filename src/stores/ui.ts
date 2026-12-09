@@ -13,8 +13,11 @@ export const useUiStore = defineStore('ui', () => {
     isMobile.value ? mobileSidebarOpen.value : !sidebarCollapsed.value,
   )
   function toggleSidebar() {
-    if (isMobile.value) mobileSidebarOpen.value = !mobileSidebarOpen.value
-    else sidebarCollapsed.value = !sidebarCollapsed.value
+    if (isMobile.value) {
+      mobileSidebarOpen.value = !mobileSidebarOpen.value
+    } else {
+      sidebarCollapsed.value = !sidebarCollapsed.value
+    }
   }
   function closeMobileSidebar() {
     mobileSidebarOpen.value = false

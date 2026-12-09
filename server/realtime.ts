@@ -58,7 +58,9 @@ export function createRealtime(
 
   io.use((socket, next) => {
     const found = sessions.find(socket.request.headers.cookie)
-    if (!found) return next(new Error('Войдите в аккаунт'))
+    if (!found) {
+      return next(new Error('Войдите в аккаунт'))
+    }
     socket.data.userId = found.id
     socket.data.sessionToken = found.token
     socket.data.expires = found.expires
@@ -76,19 +78,29 @@ export function createRealtime(
     socket.on('board:join', (id: unknown, ack?: (result: { ok: boolean }) => void) => {
       let ok = false
       try {
-        if (!sessions.find(socket.request.headers.cookie)) throw new Error('Session expired')
+        if (!sessions.find(socket.request.headers.cookie)) {
+          throw new Error('Session expired')
+        }
         const boardId = z.string().uuid().parse(id)
         permissions.requireAccess(boardId, socket.data.userId)
-        for (const room of socket.rooms) if (room.startsWith('board:')) socket.leave(room)
+        for (const room of socket.rooms) {
+          if (room.startsWith('board:')) {
+            socket.leave(room)
+          }
+        }
         socket.join(boardRoom(boardId))
         ok = true
       } catch {
         /* No board data is exposed to unauthorized sockets. */
       }
-      if (typeof ack === 'function') ack({ ok })
+      if (typeof ack === 'function') {
+        ack({ ok })
+      }
     })
     socket.on('board:leave', (id: unknown) => {
-      if (typeof id === 'string') socket.leave(boardRoom(id))
+      if (typeof id === 'string') {
+        socket.leave(boardRoom(id))
+      }
     })
   })
   return { io, events }

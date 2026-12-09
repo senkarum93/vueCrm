@@ -24,8 +24,9 @@ export function createCardService(
   function validateReferences(boardId: string, data: CardFields) {
     if (data.assigneeId) {
       const role = permissions.memberRole(boardId, data.assigneeId)
-      if (!role || !canEdit(role))
+      if (!role || !canEdit(role)) {
         fail(400, 'Исполнитель должен быть участником с правом редактирования')
+      }
     }
     const labels = db.prepare('SELECT id FROM labels WHERE board_id = ?').all(boardId) as {
       id: string

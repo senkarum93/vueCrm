@@ -24,7 +24,9 @@ export function migrateDatabase(db: Database.Database, steps: readonly Migration
     try {
       db.transaction(() => {
         const current = db.pragma('user_version', { simple: true }) as number
-        if (current >= migration.version) return
+        if (current >= migration.version) {
+          return
+        }
         migration.up(db)
         db.pragma(`user_version = ${migration.version}`)
       }).immediate()

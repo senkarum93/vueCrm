@@ -65,8 +65,9 @@ export function createColumnService(
     db.transaction(() => {
       const ids = cards.orderedIds(columnId)
       if (ids.length) {
-        if (!targetColumnId || targetColumnId === columnId)
+        if (!targetColumnId || targetColumnId === columnId) {
           fail(400, 'Выберите другую колонку для переноса карточек')
+        }
         columns.requireColumn(boardId, targetColumnId)
         cards.setOrder(targetColumnId, [...cards.orderedIds(targetColumnId), ...ids])
       }

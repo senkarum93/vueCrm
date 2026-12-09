@@ -16,8 +16,7 @@ const props = defineProps<{
   busy: boolean
 }>()
 const emit = defineEmits<{
-  open: [card: Card]
-  add: [columnId: string]
+  openCard: [card: Card]
   settings: []
   move: [cardId: string, columnId: string, position: number]
 }>()
@@ -26,7 +25,9 @@ const local = ref<Card[]>([]),
 watch(
   [() => props.cards, dragging],
   () => {
-    if (!dragging.value) local.value = [...props.cards]
+    if (!dragging.value) {
+      local.value = [...props.cards]
+    }
   },
   { immediate: true },
 )
@@ -35,7 +36,9 @@ function change(event: {
   moved?: { element: Card; newIndex: number }
 }) {
   const movement = event.added ?? event.moved
-  if (movement) emit('move', movement.element.id, props.column.id, movement.newIndex)
+  if (movement) {
+    emit('move', movement.element.id, props.column.id, movement.newIndex)
+  }
 }
 </script>
 
@@ -69,7 +72,7 @@ function change(event: {
       @end="dragging = false"
     >
       <template #item="{ element }">
-        <CardTile :card="element" @open="emit('open', $event)" />
+        <CardTile :card="element" @open-card="emit('openCard', $event)" />
       </template>
       <template #footer>
         <div v-if="local.length === 0" class="column-empty">

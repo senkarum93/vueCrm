@@ -19,7 +19,9 @@ export function createSessions(db: AppDatabase) {
       .map((value) => value.trim())
       .find((value) => value.startsWith(`${sessionCookieName}=`))
       ?.slice(sessionCookieName.length + 1)
-    if (!token || !/^[a-f0-9]{64}$/.test(token)) return undefined
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+      return undefined
+    }
     return db
       .prepare(
         `SELECT u.id, u.login, s.token, s.expires FROM sessions s

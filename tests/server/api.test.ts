@@ -267,8 +267,9 @@ describe('Permissions', () => {
     const admin = await register('admin'),
       secondAdmin = await register('admin2'),
       editor = await register('editor')
-    for (const account of [admin, secondAdmin])
+    for (const account of [admin, secondAdmin]) {
       await client.put(`${path}/members`, { userId: account.id, role: 'admin' }).expect(204)
+    }
     await client.put(`${path}/members`, { userId: editor.id, role: 'editor' }).expect(204)
     const adminApi = api(admin.cookie)
     for (const account of [owner, admin, secondAdmin]) {
@@ -296,8 +297,12 @@ describe('Permissions', () => {
 
 describe('Realtime access', () => {
   async function socket(cookie: string) {
-    if (!runtime.http.listening) runtime.http.listen(0, '127.0.0.1')
-    if (!runtime.http.listening) await once(runtime.http, 'listening')
+    if (!runtime.http.listening) {
+      runtime.http.listen(0, '127.0.0.1')
+    }
+    if (!runtime.http.listening) {
+      await once(runtime.http, 'listening')
+    }
     const port = (runtime.http.address() as { port: number }).port
     const connection = connect(`http://127.0.0.1:${port}`, {
       extraHeaders: { Cookie: cookie },

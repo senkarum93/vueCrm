@@ -15,7 +15,9 @@ export function createPermissions(db: AppDatabase) {
 
   function requireAccess(boardId: string, userId: string, level: AccessLevel = 'read') {
     const role = memberRole(boardId, userId)
-    if (!role) fail(404, 'Доска не найдена или нет доступа')
+    if (!role) {
+      fail(404, 'Доска не найдена или нет доступа')
+    }
     if (
       (level === 'edit' && !canEdit(role)) ||
       (level === 'manage' && !canManage(role)) ||
