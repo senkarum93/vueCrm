@@ -20,8 +20,8 @@ const emit = defineEmits<{
   settings: []
   move: [cardId: string, columnId: string, position: number]
 }>()
-const local = ref<Card[]>([]),
-  dragging = ref(false)
+const local = ref<Card[]>([])
+const dragging = ref(false)
 watch(
   [() => props.cards, dragging],
   () => {

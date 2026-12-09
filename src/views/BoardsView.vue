@@ -15,9 +15,9 @@ import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
 import { api } from '../lib/api'
 import { queryClient } from '../lib/query'
 
-const router = useRouter(),
-  creating = ref(false),
-  title = ref('')
+const router = useRouter()
+const creating = ref(false)
+const title = ref('')
 const {
   data: boards,
   isPending,

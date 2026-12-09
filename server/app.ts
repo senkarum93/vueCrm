@@ -30,15 +30,15 @@ import type { AppOptions, BoardServiceContext } from './types.js'
 /** Composition root: one database and isolated services per application instance. */
 export function createApp(options: AppOptions = {}) {
   const db = openDatabase(options.dbPath ?? process.env.DB_PATH ?? 'data/crm.sqlite')
-  const app = express(),
-    http = createServer(app)
-  const sessions = createSessions(db),
-    permissions = createPermissions(db)
+  const app = express()
+  const http = createServer(app)
+  const sessions = createSessions(db)
+  const permissions = createPermissions(db)
   const validOrigin = createOriginPolicy(options.production)
   const { io, events } = createRealtime(http, { sessions, permissions, validOrigin })
   const context: BoardServiceContext = { db, permissions, events }
-  const cards = createCardRepository(db),
-    columns = createColumnRepository(db)
+  const cards = createCardRepository(db)
+  const columns = createColumnRepository(db)
   const auth = createAuthRoutes(createAuthService(db), sessions, events, options.authLimit)
 
   app.use(helmet({ contentSecurityPolicy: options.production ? undefined : false }))

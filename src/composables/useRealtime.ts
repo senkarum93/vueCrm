@@ -7,8 +7,8 @@ import { queryClient } from '../lib/query'
 import { useUiStore } from '../stores/ui'
 
 export function useRealtime(user: Ref<User | undefined>) {
-  const router = useRouter(),
-    ui = useUiStore()
+  const router = useRouter()
+  const ui = useUiStore()
   const socket = io({ autoConnect: false, withCredentials: true })
   function join() {
     const boardId = router.currentRoute.value.params.boardId

@@ -19,8 +19,8 @@ export function createColumnService(
 ) {
   function create(boardId: string, userId: string, input: unknown) {
     permissions.requireAccess(boardId, userId, 'manage')
-    const { title } = columnInput.parse(input),
-      id = randomUUID()
+    const { title } = columnInput.parse(input)
+    const id = randomUUID()
     db.prepare(
       `INSERT INTO columns VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1
       FROM columns WHERE board_id = ?))`,

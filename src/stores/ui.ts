@@ -4,8 +4,8 @@ import { computed, ref } from 'vue'
 
 // Only UI state lives in Pinia. Boards and users remain in the Query cache.
 export const useUiStore = defineStore('ui', () => {
-  const notice = ref(''),
-    connection = ref<'connected' | 'connecting' | 'offline'>('connecting')
+  const notice = ref('')
+  const connection = ref<'connected' | 'connecting' | 'offline'>('connecting')
   const sidebarCollapsed = useStorage('delo:sidebar-collapsed', false)
   const mobileSidebarOpen = ref(false)
   const isMobile = useMediaQuery('(max-width: 760px)')

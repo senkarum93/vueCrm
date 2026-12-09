@@ -15,15 +15,15 @@ import { api } from '../lib/api'
 import { toFormSchema } from '../lib/formSchema'
 import { queryClient } from '../lib/query'
 
-const registering = ref(false),
-  error = ref(''),
-  router = useRouter()
+const registering = ref(false)
+const error = ref('')
+const router = useRouter()
 const { defineField, errors, handleSubmit, isSubmitting } = useForm({
   validationSchema: toFormSchema(authSchema),
   initialValues: { login: '', password: '' },
 })
-const [login, loginAttrs] = defineField('login'),
-  [password, passwordAttrs] = defineField('password')
+const [login, loginAttrs] = defineField('login')
+const [password, passwordAttrs] = defineField('password')
 function toggleMode() {
   registering.value = !registering.value
   error.value = ''

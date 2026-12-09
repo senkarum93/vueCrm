@@ -28,8 +28,8 @@ export function createBoardService({ db, permissions, events }: BoardServiceCont
 
   function create(userId: string, input: unknown): Board {
     const { title } = boardInput.parse(input)
-    const id = randomUUID(),
-      createdAt = new Date().toISOString()
+    const id = randomUUID()
+    const createdAt = new Date().toISOString()
     db.transaction(() => {
       db.prepare('INSERT INTO boards VALUES (?, ?, ?)').run(id, title, createdAt)
       db.prepare('INSERT INTO members VALUES (?, ?, ?)').run(id, userId, 'owner')

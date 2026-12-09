@@ -12,8 +12,8 @@ const props = defineProps<{
   size?: 'default' | 'wide' | 'large'
 }>()
 const emit = defineEmits<{ close: [] }>()
-const dialog = ref<HTMLElement>(),
-  titleId = useId()
+const dialog = ref<HTMLElement>()
+const titleId = useId()
 let previous: HTMLElement | null = null
 let oldOverflow = ''
 function close() {
@@ -34,9 +34,9 @@ function keydown(event: KeyboardEvent) {
   if (event.key !== 'Tab') {
     return
   }
-  const elements = focusable(),
-    first = elements[0],
-    last = elements.at(-1)
+  const elements = focusable()
+  const first = elements[0]
+  const last = elements.at(-1)
   if (!first) {
     event.preventDefault()
     dialog.value?.focus()

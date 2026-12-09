@@ -103,6 +103,7 @@ export default defineConfig(
     rules: {
       // Require blocks; Prettier formats their braces and line breaks.
       curly: ['error', 'all'],
+      'one-var': ['error', 'never'],
     },
   },
 )

@@ -16,10 +16,10 @@ import { api, ApiError } from './lib/api'
 import { queryClient, sessionQuery } from './lib/query'
 import { useUiStore } from './stores/ui'
 
-const route = useRoute(),
-  router = useRouter(),
-  ui = useUiStore(),
-  online = useOnline()
+const route = useRoute()
+const router = useRouter()
+const ui = useUiStore()
+const online = useOnline()
 const { data: user, error: sessionError } = useQuery({
   ...sessionQuery,
   enabled: computed(() => route.path !== '/auth'),
@@ -56,8 +56,8 @@ onKeyStroke('Tab', (event) => {
   if (!controls?.length) {
     return
   }
-  const first = controls[0],
-    last = controls[controls.length - 1]
+  const first = controls[0]
+  const last = controls[controls.length - 1]
   if (event.shiftKey && document.activeElement === first) {
     event.preventDefault()
     last?.focus()

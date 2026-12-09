@@ -20,8 +20,8 @@ import { api } from '../lib/api'
 import { boardContext } from '../lib/boardContext'
 import { getCardDropPosition } from '../lib/cardOrder'
 
-const route = useRoute(),
-  id = route.params.boardId as string
+const route = useRoute()
+const id = route.params.boardId as string
 const {
   data: board,
   error,

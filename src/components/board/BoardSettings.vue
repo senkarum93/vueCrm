@@ -22,19 +22,19 @@ import BaseSelect from '../ui/BaseSelect.vue'
 
 const props = defineProps<{ board: BoardDetail; initialTab?: string }>()
 const emit = defineEmits<{ close: [] }>()
-const tab = ref(props.initialTab ?? 'general'),
-  title = ref(props.board.title),
-  router = useRouter()
+const tab = ref(props.initialTab ?? 'general')
+const title = ref(props.board.title)
+const router = useRouter()
 const { execute, busy } = useBoardActions(props.board.id)
 const { data: me } = useQuery(sessionQuery)
-const deleting = ref(false),
-  newColumn = ref(''),
-  columnTitles = ref<Record<string, string>>({}),
-  targets = ref<Record<string, string>>({})
-const confirmingColumn = ref(''),
-  confirmingMember = ref('')
-const localColumns = ref<Column[]>([]),
-  dragging = ref(false)
+const deleting = ref(false)
+const newColumn = ref('')
+const columnTitles = ref<Record<string, string>>({})
+const targets = ref<Record<string, string>>({})
+const confirmingColumn = ref('')
+const confirmingMember = ref('')
+const localColumns = ref<Column[]>([])
+const dragging = ref(false)
 watch(
   [() => props.board.columns, dragging],
   () => {
@@ -51,10 +51,10 @@ watch(
   },
   { immediate: true },
 )
-const search = ref(''),
-  debounced = useDebounce(search, 300),
-  selectedUser = ref(''),
-  selectedRole = ref<'admin' | 'editor' | 'reader'>('editor')
+const search = ref('')
+const debounced = useDebounce(search, 300)
+const selectedUser = ref('')
+const selectedRole = ref<'admin' | 'editor' | 'reader'>('editor')
 const {
   data: users,
   isFetching,
@@ -116,8 +116,8 @@ async function orderColumns() {
   await execute('/columns/order', 'PUT', { ids: localColumns.value.map((c) => c.id) })
   dragging.value = false
 }
-const labelName = ref(''),
-  labelColor = ref('sage')
+const labelName = ref('')
+const labelColor = ref('sage')
 async function addLabel() {
   if (await execute('/labels', 'POST', { name: labelName.value, color: labelColor.value })) {
     labelName.value = ''

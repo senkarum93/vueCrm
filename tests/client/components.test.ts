@@ -83,9 +83,9 @@ describe('Own UI components', () => {
     expect(selected.value).toBeNull()
   })
   it('forwards native select change without retaining a controlled role rejected by the parent', async () => {
-    const role = ref('editor'),
-      revision = ref(0),
-      changes: Event[] = []
+    const role = ref('editor')
+    const revision = ref(0)
+    const changes: Event[] = []
     const wrapper = mount(
       defineComponent({
         components: { BaseSelect },

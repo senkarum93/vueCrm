@@ -12,8 +12,8 @@ export function createAuthRoutes(
   events: BoardEvents,
   authLimit = 50,
 ) {
-  const publicRoutes = Router(),
-    protectedRoutes = Router()
+  const publicRoutes = Router()
+  const protectedRoutes = Router()
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: authLimit,

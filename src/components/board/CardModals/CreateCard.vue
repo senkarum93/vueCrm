@@ -46,11 +46,11 @@ const priorityOptions: DropdownOption<PRIORITY>[] = [
   { value: null, label: 'Без приоритета' },
   ...Object.values(PRIORITY).map((value) => ({ value, label: priorityNames[value] })),
 ]
-const [title, titleAttrs] = defineField('title'),
-  [description, descriptionAttrs] = defineField('description')
-const [assigneeId] = defineField('assigneeId'),
-  [dueDate] = defineField('dueDate'),
-  [priority] = defineField('priority')
+const [title, titleAttrs] = defineField('title')
+const [description, descriptionAttrs] = defineField('description')
+const [assigneeId] = defineField('assigneeId')
+const [dueDate] = defineField('dueDate')
+const [priority] = defineField('priority')
 const target = ref<string | null>(props.board.columns[0]?.id ?? null)
 function toggleLabel(id: string) {
   setFieldValue(

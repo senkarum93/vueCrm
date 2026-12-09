@@ -47,8 +47,8 @@ function api(cookie: string) {
   }
 }
 async function fixture() {
-  const owner = await register('owner'),
-    client = api(owner.cookie)
+  const owner = await register('owner')
+  const client = api(owner.cookie)
   const { body: created } = await client.post('/boards', { title: 'Команда' }).expect(201)
   const path = `/boards/${created.id}`
   const { body } = await client.get(path).expect(200)
@@ -221,8 +221,8 @@ describe('Permissions', () => {
     'enforces the complete %s role boundary',
     async (currentRole) => {
       const { client, path, board } = await fixture()
-      const participant = await register('participant'),
-        outsider = await register('outsider')
+      const participant = await register('participant')
+      const outsider = await register('outsider')
       await client.put(`${path}/members`, { userId: participant.id, role: currentRole }).expect(204)
       const participantApi = api(participant.cookie)
       await participantApi.get(path).expect(200)
@@ -230,8 +230,8 @@ describe('Permissions', () => {
       await api(outsider.cookie)
         .post(`${path}/cards`, { title: 'No', columnId: board.columns[0].id })
         .expect(404)
-      const edit = currentRole !== 'reader',
-        manage = currentRole === 'admin'
+      const edit = currentRole !== 'reader'
+      const manage = currentRole === 'admin'
       const ownerCard = (
         await client.post(`${path}/cards`, { title: 'Task', columnId: board.columns[0].id })
       ).body.id
@@ -264,9 +264,9 @@ describe('Permissions', () => {
   )
   it('protects owner/admin memberships and clears assignments on demotion and removal', async () => {
     const { client, path, board, owner } = await fixture()
-    const admin = await register('admin'),
-      secondAdmin = await register('admin2'),
-      editor = await register('editor')
+    const admin = await register('admin')
+    const secondAdmin = await register('admin2')
+    const editor = await register('editor')
     for (const account of [admin, secondAdmin]) {
       await client.put(`${path}/members`, { userId: account.id, role: 'admin' }).expect(204)
     }
@@ -320,11 +320,11 @@ describe('Realtime access', () => {
   }
   it('broadcasts to members, denies unauthorized joins, revokes sockets immediately and rejects rejoin', async () => {
     const { client, path, board } = await fixture()
-    const editor = await register('editor'),
-      outsider = await register('outsider')
+    const editor = await register('editor')
+    const outsider = await register('outsider')
     await client.put(`${path}/members`, { userId: editor.id, role: 'editor' })
-    const memberSocket = await socket(editor.cookie),
-      outsiderSocket = await socket(outsider.cookie)
+    const memberSocket = await socket(editor.cookie)
+    const outsiderSocket = await socket(outsider.cookie)
     expect(await enter(memberSocket, board.id)).toEqual({ ok: true })
     expect(await enter(outsiderSocket, board.id)).toEqual({ ok: false })
     const update = socketEvent(memberSocket, 'board:changed')

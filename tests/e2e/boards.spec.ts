@@ -105,13 +105,13 @@ test('registration, validation, login, board settings, labels, filters and card 
 test('two users receive changes, reconnect, downgrade to reader and lose access immediately', async ({
   browser,
 }) => {
-  const ownerContext = await browser.newContext(),
-    memberContext = await browser.newContext()
+  const ownerContext = await browser.newContext()
+  const memberContext = await browser.newContext()
   try {
     await account(ownerContext, unique('owner'))
     const member = await account(memberContext, unique('editor'))
-    const ownerPage = await ownerContext.newPage(),
-      memberPage = await memberContext.newPage()
+    const ownerPage = await ownerContext.newPage()
+    const memberPage = await memberContext.newPage()
     const url = await createBoard(ownerPage, 'Общая доска')
     await memberPage.goto('/')
     await expect(memberPage.getByRole('heading', { name: 'Доски', exact: true })).toBeVisible()
@@ -200,8 +200,8 @@ test('drag and drop persists card and column order, deleting a populated column 
   const destination = page
     .getByRole('region', { name: 'В работе', exact: true })
     .locator('.card-list')
-  const from = (await card.boundingBox())!,
-    to = (await destination.boundingBox())!
+  const from = (await card.boundingBox())!
+  const to = (await destination.boundingBox())!
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(from.x + 8, from.y + 8, { steps: 5 })
