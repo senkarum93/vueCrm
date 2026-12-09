@@ -115,7 +115,7 @@ import BaseDropdown from '@/components/ui/BaseDropdown.vue'
 import { useCardActions } from '@/composables/useCardActions'
 ```
 
-Алиасы настроены в `tsconfig.json` и Vite. Vitest наследует конфигурацию Vite, ESLint разрешает импорты через TypeScript-конфигурацию, а сервер запускается через `tsx`, поддерживающий эти пути. В серверных ESM-импортах сохраняется расширение `.js`, например `@shared/types.js`. Настройки VS Code предлагают импорты через алиасы; сортировка отделяет их от внешних пакетов.
+Алиасы настроены в `tsconfig.json` и Vite. Vitest наследует конфигурацию Vite, ESLint разрешает импорты через TypeScript-конфигурацию, а сервер запускается через `tsx`, поддерживающий эти пути. В серверных ESM-импортах сохраняется расширение `.js`, например `@shared/types.js`. Настройки VS Code предлагают импорты через алиасы; сортировка отделяет их от внешних пакетов. Файлы `server/tsconfig.json` и `tests/server/tsconfig.json` наследуют серверные настройки: редактор автоматически находит конфиг с именем `tsconfig.json` рядом с открытым файлом.
 
 ### Клиентский API
 
