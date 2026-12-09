@@ -5,7 +5,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { cardPatchSchema } from '../../../../shared/schemas'
 import type { BoardDetail, Card } from '../../../../shared/types'
 import { canEdit, PRIORITY } from '../../../../shared/types'
-import { useBoardActions } from '../../../composables/useBoardActions'
+import { useCardActions } from '../../../composables/useCardActions'
 import { priorityNames } from '../../../lib/priorities'
 import BaseAvatar from '../../ui/BaseAvatar.vue'
 import BaseBadge from '../../ui/BaseBadge.vue'
@@ -20,7 +20,7 @@ type Editor = 'title' | 'description' | 'dueDate' | 'labelIds'
 type Field = Editor | 'priority' | 'assigneeId'
 const props = defineProps<{ board: BoardDetail; card: Card }>()
 const emit = defineEmits<{ close: [] }>()
-const { execute, busy } = useBoardActions(props.board.id)
+const { updateCard, moveCard: moveCardRequest, deleteCard, busy } = useCardActions(props.board.id)
 const editable = computed(() => canEdit(props.board.role))
 const activeEditor = ref<Editor | null>(null)
 const error = ref('')
@@ -105,7 +105,7 @@ async function saveField(field: Field, value: unknown) {
     error.value = parsed.error.issues[0]?.message ?? 'Проверь значение поля'
     return
   }
-  const saved = await execute(`/cards/${props.card.id}`, 'PATCH', parsed.data)
+  const saved = await updateCard(props.card.id, parsed.data)
   if (!saved) {
     error.value = 'Не удалось сохранить. Изменения остались в поле — попробуй ещё раз.'
     return
@@ -122,7 +122,7 @@ async function moveCard(columnId: string | null) {
   error.value = ''
   errorField.value = 'columnId'
   status.value = ''
-  const moved = await execute(`/cards/${props.card.id}/move`, 'POST', {
+  const moved = await moveCardRequest(props.card.id, {
     columnId,
     position: props.board.cards.filter((card) => card.columnId === columnId).length,
   })
@@ -141,7 +141,7 @@ async function removeCard() {
   if (!editable.value || busy.value) {
     return
   }
-  if (await execute(`/cards/${props.card.id}`, 'DELETE')) {
+  if (await deleteCard(props.card.id)) {
     emit('close')
   }
 }

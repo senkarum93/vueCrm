@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/vue-query'
 
-import type { User } from '../../shared/types'
-import { api, ApiError } from './api'
+import { authApi } from '../api/auth'
+import { ApiError } from '../api/client'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,6 +15,6 @@ export const queryClient = new QueryClient({
 })
 export const sessionQuery = {
   queryKey: ['session'],
-  queryFn: () => api<User>('/auth/me'),
+  queryFn: authApi.me,
   retry: false as const,
 }

@@ -5,19 +5,18 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { authSchema } from '../../shared/schemas'
-import type { User } from '../../shared/types'
 import BaseAvatar from '../components/ui/BaseAvatar.vue'
 import BaseBadge from '../components/ui/BaseBadge.vue'
 import BaseBrand from '../components/ui/BaseBrand.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BaseField from '../components/ui/BaseField.vue'
-import { api } from '../lib/api'
+import { useAuthActions } from '../composables/useAuthActions'
 import { toFormSchema } from '../lib/formSchema'
-import { queryClient } from '../lib/query'
 
 const registering = ref(false)
 const error = ref('')
 const router = useRouter()
+const { login: signIn, register } = useAuthActions()
 const { defineField, errors, handleSubmit, isSubmitting } = useForm({
   validationSchema: toFormSchema(authSchema),
   initialValues: { login: '', password: '' },
@@ -31,13 +30,11 @@ function toggleMode() {
 const submit = handleSubmit(async (values) => {
   error.value = ''
   try {
-    const user = await api<User>(
-      `/auth/${registering.value ? 'register' : 'login'}`,
-      'POST',
-      values,
-    )
-    queryClient.clear()
-    queryClient.setQueryData(['session'], user)
+    if (registering.value) {
+      await register(values)
+    } else {
+      await signIn(values)
+    }
     await router.push('/')
   } catch (cause) {
     error.value = (cause as Error).message

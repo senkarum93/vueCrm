@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import { Plus, RefreshCw, Search, Settings2, SlidersHorizontal, Users, X } from 'lucide-vue-next'
 import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { BoardDetail } from '../../shared/types'
 import { canEdit, canManage } from '../../shared/types'
 import BoardColumn from '../components/board/BoardColumn.vue'
 import BoardSettings from '../components/board/BoardSettings.vue'
@@ -14,26 +12,20 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import BaseInput from '../components/ui/BaseInput.vue'
 import BaseSelect from '../components/ui/BaseSelect.vue'
 import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
-import { useBoardActions } from '../composables/useBoardActions'
+import { useBoard } from '../composables/useBoard'
+import { useCardActions } from '../composables/useCardActions'
 import { filterCards } from '../composables/useCardFilters'
-import { api } from '../lib/api'
 import { boardContext } from '../lib/boardContext'
 import { getCardDropPosition } from '../lib/cardOrder'
 
 const route = useRoute()
 const id = route.params.boardId as string
-const {
-  data: board,
-  error,
-  isPending,
-  refetch,
-  isFetching,
-} = useQuery({ queryKey: ['board', id], queryFn: () => api<BoardDetail>(`/boards/${id}`) })
+const { data: board, error, isPending, refetch, isFetching } = useBoard(id)
 provide(
   boardContext,
   computed(() => board.value),
 )
-const { execute, busy } = useBoardActions(id)
+const { moveCard, busy } = useCardActions(id)
 const editable = computed(() => !!board.value && canEdit(board.value.role))
 const manageable = computed(() => !!board.value && canManage(board.value.role))
 const filtersOpen = ref(false)
@@ -75,7 +67,7 @@ async function move(cardId: string, columnId: string, visibleIndex: number) {
     columnId,
     visibleIndex,
   )
-  await execute(`/cards/${cardId}/move`, 'POST', { columnId, position })
+  await moveCard(cardId, { columnId, position })
 }
 watch(error, (value) => {
   if (value) {

@@ -1,34 +1,28 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import { onKeyStroke, useOnline } from '@vueuse/core'
 import { ArrowUpRight, LayoutDashboard, LogOut } from 'lucide-vue-next'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { Board } from '../shared/types'
 import { roleNames } from '../shared/types'
+import { ApiError } from './api/client'
 import BaseAvatar from './components/ui/BaseAvatar.vue'
 import BaseBrand from './components/ui/BaseBrand.vue'
 import BaseButton from './components/ui/BaseButton.vue'
 import SidebarToggle from './components/ui/SidebarToggle.vue'
+import { useAuthActions } from './composables/useAuthActions'
+import { useBoards } from './composables/useBoards'
 import { useRealtime } from './composables/useRealtime'
-import { api, ApiError } from './lib/api'
-import { queryClient, sessionQuery } from './lib/query'
+import { useSession } from './composables/useSession'
 import { useUiStore } from './stores/ui'
 
 const route = useRoute()
 const router = useRouter()
 const ui = useUiStore()
 const online = useOnline()
-const { data: user, error: sessionError } = useQuery({
-  ...sessionQuery,
-  enabled: computed(() => route.path !== '/auth'),
-})
-const { data: boards } = useQuery({
-  queryKey: ['boards'],
-  queryFn: () => api<Board[]>('/boards'),
-  enabled: computed(() => !!user.value && route.path !== '/auth'),
-})
+const { data: user, error: sessionError } = useSession(() => route.path !== '/auth')
+const { data: boards } = useBoards(() => !!user.value && route.path !== '/auth')
+const { logout: endSession, clearSession } = useAuthActions()
 const sidebar = ref<HTMLElement>()
 const main = ref<HTMLElement>()
 watch(
@@ -69,8 +63,7 @@ onKeyStroke('Tab', (event) => {
 useRealtime(user)
 async function logout() {
   try {
-    await api('/auth/logout', 'POST')
-    queryClient.clear()
+    await endSession()
     await router.replace('/auth')
   } catch (error) {
     ui.notify((error as Error).message)
@@ -82,7 +75,7 @@ function expired() {
     return
   }
   redirecting = true
-  queryClient.clear()
+  clearSession()
   void router.replace('/auth').finally(() => {
     redirecting = false
   })

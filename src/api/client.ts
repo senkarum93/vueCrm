@@ -6,7 +6,13 @@ export class ApiError extends Error {
     super(message)
   }
 }
-export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+export async function api<T = void>(
+  path: string,
+  method: HttpMethod = 'GET',
+  body?: unknown,
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {

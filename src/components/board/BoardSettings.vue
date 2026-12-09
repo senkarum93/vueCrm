@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
 import { useDebounce } from '@vueuse/core'
 import { Plus, Trash2 } from 'lucide-vue-next'
 import { GripVertical } from 'lucide-vue-next'
@@ -7,11 +6,11 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Draggable from 'vuedraggable'
 
-import type { BoardDetail, Column, Member, Role, User } from '../../../shared/types'
+import type { BoardDetail, Column, Member, Role } from '../../../shared/types'
 import { roleNames } from '../../../shared/types'
 import { useBoardActions } from '../../composables/useBoardActions'
-import { api } from '../../lib/api'
-import { sessionQuery } from '../../lib/query'
+import { useSession } from '../../composables/useSession'
+import { useUserSearch } from '../../composables/useUserSearch'
 import BaseAvatar from '../ui/BaseAvatar.vue'
 import BaseBadge from '../ui/BaseBadge.vue'
 import BaseButton from '../ui/BaseButton.vue'
@@ -25,8 +24,20 @@ const emit = defineEmits<{ close: [] }>()
 const tab = ref(props.initialTab ?? 'general')
 const title = ref(props.board.title)
 const router = useRouter()
-const { execute, busy } = useBoardActions(props.board.id)
-const { data: me } = useQuery(sessionQuery)
+const {
+  busy,
+  renameBoard,
+  deleteBoard: deleteBoardRequest,
+  createColumn,
+  renameColumn,
+  reorderColumns,
+  deleteColumn: deleteColumnRequest,
+  createLabel,
+  deleteLabel,
+  setMemberRole,
+  removeMember: removeMemberRequest,
+} = useBoardActions(props.board.id)
+const { data: me } = useSession()
 const deleting = ref(false)
 const newColumn = ref('')
 const columnTitles = ref<Record<string, string>>({})
@@ -59,11 +70,7 @@ const {
   data: users,
   isFetching,
   error: searchError,
-} = useQuery({
-  queryKey: ['users', debounced],
-  queryFn: () => api<User[]>(`/users?q=${encodeURIComponent(debounced.value)}`),
-  enabled: computed(() => debounced.value.trim().length >= 2 && tab.value === 'members'),
-})
+} = useUserSearch(debounced, () => tab.value === 'members')
 const candidates = computed(
   () => users.value?.filter((u) => !props.board.members.some((m) => m.id === u.id)) ?? [],
 )
@@ -80,51 +87,51 @@ function mayManageMember(member: Member) {
   return member.role !== 'owner' && (props.board.role === 'owner' || member.role !== 'admin')
 }
 async function addMember() {
-  if (
-    selectedUser.value &&
-    (await execute('/members', 'PUT', { userId: selectedUser.value, role: selectedRole.value }))
-  ) {
+  if (selectedUser.value && (await setMemberRole(selectedUser.value, selectedRole.value))) {
     search.value = ''
     selectedUser.value = ''
   }
 }
 async function changeRole(member: Member, event: Event) {
   const select = event.target as HTMLSelectElement
-  const ok = await execute('/members', 'PUT', { userId: member.id, role: select.value })
+  const role = availableRoles.value.find((value) => value === select.value)
+  if (!role) {
+    select.value = member.role
+    return
+  }
+  const ok = await setMemberRole(member.id, role)
   if (!ok) {
     select.value = member.role
   }
 }
 async function removeMember(id: string) {
-  if (await execute(`/members/${id}`, 'DELETE')) {
+  if (await removeMemberRequest(id)) {
     confirmingMember.value = ''
   }
 }
 async function addColumn() {
-  if (await execute('/columns', 'POST', { title: newColumn.value })) {
+  if (await createColumn(newColumn.value)) {
     newColumn.value = ''
   }
 }
 async function deleteColumn(id: string) {
-  if (
-    await execute(`/columns/${id}`, 'DELETE', { targetColumnId: targets.value[id] || undefined })
-  ) {
+  if (await deleteColumnRequest(id, targets.value[id] || undefined)) {
     confirmingColumn.value = ''
   }
 }
 async function orderColumns() {
-  await execute('/columns/order', 'PUT', { ids: localColumns.value.map((c) => c.id) })
+  await reorderColumns(localColumns.value.map((column) => column.id))
   dragging.value = false
 }
 const labelName = ref('')
 const labelColor = ref('sage')
 async function addLabel() {
-  if (await execute('/labels', 'POST', { name: labelName.value, color: labelColor.value })) {
+  if (await createLabel({ name: labelName.value, color: labelColor.value })) {
     labelName.value = ''
   }
 }
 async function deleteBoard() {
-  if (await execute('', 'DELETE')) {
+  if (await deleteBoardRequest()) {
     emit('close')
     await router.replace('/')
   }
@@ -149,7 +156,7 @@ async function deleteBoard() {
       </button>
     </nav>
     <div v-if="tab === 'general'" class="settings-section">
-      <form @submit.prevent="execute('', 'PATCH', { title })">
+      <form @submit.prevent="renameBoard(title)">
         <BaseField v-model="title" label="Название доски" required maxlength="120" />
         <BaseButton variant="primary" :disabled="busy || !title.trim()">
           Сохранить название
@@ -188,9 +195,7 @@ async function deleteBoard() {
           <div class="column-settings-row">
             <form
               class="inline-form"
-              @submit.prevent="
-                execute(`/columns/${column.id}`, 'PATCH', { title: columnTitles[column.id] })
-              "
+              @submit.prevent="renameColumn(column.id, columnTitles[column.id])"
             >
               <BaseInput
                 v-model="columnTitles[column.id]"
@@ -345,7 +350,7 @@ async function deleteBoard() {
             variant="icon"
             :aria-label="`Удалить метку ${label.name}`"
             :disabled="busy"
-            @click="execute(`/labels/${label.id}`, 'DELETE')"
+            @click="deleteLabel(label.id)"
           >
             <Trash2 :size="16" />
           </BaseButton>

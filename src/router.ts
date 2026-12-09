@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { ApiError } from './lib/api'
+import { ApiError } from './api/client'
 import { queryClient, sessionQuery } from './lib/query'
 
 export const router = createRouter({

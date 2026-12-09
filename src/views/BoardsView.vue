@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { useMutation, useQuery } from '@tanstack/vue-query'
 import { ArrowUpRight, LayoutGrid, PanelsTopLeft, Plus, Users } from 'lucide-vue-next'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import type { Board } from '../../shared/types'
 import { roleNames } from '../../shared/types'
 import BaseBadge from '../components/ui/BaseBadge.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
@@ -12,27 +10,22 @@ import BaseField from '../components/ui/BaseField.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import BaseModalFooter from '../components/ui/BaseModalFooter.vue'
 import WorkspaceHeader from '../components/ui/WorkspaceHeader.vue'
-import { api } from '../lib/api'
-import { queryClient } from '../lib/query'
+import { useBoards } from '../composables/useBoards'
+import { useCreateBoard } from '../composables/useCreateBoard'
 
 const router = useRouter()
 const creating = ref(false)
 const title = ref('')
-const {
-  data: boards,
-  isPending,
-  error,
-  refetch,
-} = useQuery({ queryKey: ['boards'], queryFn: () => api<Board[]>('/boards') })
-const create = useMutation({
-  mutationFn: () => api<Board>('/boards', 'POST', { title: title.value }),
-  onSuccess: async (board) => {
-    await queryClient.invalidateQueries({ queryKey: ['boards'] })
+const { data: boards, isPending, error, refetch } = useBoards()
+const create = useCreateBoard()
+async function submitCreate() {
+  const board = await create.createBoard({ title: title.value })
+  if (board) {
     creating.value = false
     title.value = ''
     await router.push(`/boards/${board.id}`)
-  },
-})
+  }
+}
 function openCreate() {
   title.value = ''
   create.reset()
@@ -104,10 +97,10 @@ const date = (value: string) =>
   <BaseModal
     v-if="creating"
     title="Новая доска"
-    :busy="create.isPending.value"
+    :busy="create.busy.value"
     @close="creating = false"
   >
-    <form @submit.prevent="create.mutate()">
+    <form @submit.prevent="submitCreate()">
       <p class="muted modal-intro">
         Назови проект или процесс. Колонки и доступы можно настроить после создания доски.
       </p>
@@ -123,11 +116,11 @@ const date = (value: string) =>
         {{ create.error.value.message }}
       </p>
       <BaseModalFooter>
-        <BaseButton type="button" :disabled="create.isPending.value" @click="creating = false">
+        <BaseButton type="button" :disabled="create.busy.value" @click="creating = false">
           Отмена
         </BaseButton>
-        <BaseButton variant="primary" :disabled="create.isPending.value || !title.trim()">
-          {{ create.isPending.value ? 'Создаём…' : 'Создать доску' }}
+        <BaseButton variant="primary" :disabled="create.busy.value || !title.trim()">
+          {{ create.busy.value ? 'Создаём…' : 'Создать доску' }}
         </BaseButton>
       </BaseModalFooter>
     </form>

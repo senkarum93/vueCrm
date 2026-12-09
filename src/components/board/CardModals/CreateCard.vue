@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 import { cardSchema } from '../../../../shared/schemas'
 import type { BoardDetail } from '../../../../shared/types'
 import { canEdit, PRIORITY } from '../../../../shared/types'
-import { useBoardActions } from '../../../composables/useBoardActions'
+import { useCardActions } from '../../../composables/useCardActions'
 import { toFormSchema } from '../../../lib/formSchema'
 import { priorityNames } from '../../../lib/priorities'
 import BaseBadge from '../../ui/BaseBadge.vue'
@@ -19,7 +19,7 @@ import type { DropdownOption } from '../../ui/dropdown'
 
 const props = defineProps<{ board: BoardDetail }>()
 const emit = defineEmits<{ close: [] }>()
-const { execute, busy } = useBoardActions(props.board.id)
+const { createCard, busy } = useCardActions(props.board.id)
 const editable = computed(() => canEdit(props.board.role))
 const initial = {
   title: '',
@@ -64,7 +64,7 @@ const submit = handleSubmit(async (data) => {
   if (!editable.value || !target.value) {
     return
   }
-  if (!(await execute('/cards', 'POST', { ...data, columnId: target.value }))) {
+  if (!(await createCard({ ...data, columnId: target.value }))) {
     return
   }
   emit('close')
