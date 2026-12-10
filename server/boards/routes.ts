@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
-import { authenticatedUser } from '../http/middleware.js'
-import type { BoardService } from './service.js'
+import { authenticatedUser } from '../http/middleware'
+import type { BoardService } from './service'
 
 export function createBoardRoutes(boards: BoardService) {
   const router = Router()

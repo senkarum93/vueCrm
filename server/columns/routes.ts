@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
-import { authenticatedUser, type BoardParams } from '../http/middleware.js'
-import type { ColumnService } from './service.js'
+import { authenticatedUser, type BoardParams } from '../http/middleware'
+import type { ColumnService } from './service'
 
 export function createColumnRoutes(columns: ColumnService) {
   const router = Router({ mergeParams: true })

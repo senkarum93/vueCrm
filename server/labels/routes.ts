@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
-import { authenticatedUser, type BoardParams } from '../http/middleware.js'
-import type { LabelService } from './service.js'
+import { authenticatedUser, type BoardParams } from '../http/middleware'
+import type { LabelService } from './service'
 
 export function createLabelRoutes(labels: LabelService) {
   const router = Router({ mergeParams: true })

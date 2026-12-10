@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { authSchema } from '@shared/schemas.js'
-import type { User } from '@shared/types.js'
+import { authSchema } from '@shared/schemas'
+import type { User } from '@shared/types'
 
-import { fail } from '../http/errors.js'
-import type { AppDatabase } from '../types.js'
-import { hashPassword, verifyPassword } from './passwords.js'
+import { fail } from '../http/errors'
+import type { AppDatabase } from '../types'
+import { hashPassword, verifyPassword } from './passwords'
 
 export function createAuthService(db: AppDatabase) {
   function register(input: unknown): User {

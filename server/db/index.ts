@@ -3,7 +3,7 @@ import { dirname } from 'node:path'
 
 import Database from 'better-sqlite3'
 
-import { migrateDatabase } from './migrate.js'
+import { migrateDatabase } from './migrate'
 
 export function openDatabase(path: string) {
   if (path !== ':memory:') {

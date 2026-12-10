@@ -1,6 +1,6 @@
-import type { openDatabase } from './db/index.js'
-import type { Permissions } from './permissions.js'
-import type { BoardEvents } from './realtime.js'
+import type { openDatabase } from './db/index'
+import type { Permissions } from './permissions'
+import type { BoardEvents } from './realtime'
 
 export type AppDatabase = ReturnType<typeof openDatabase>
 

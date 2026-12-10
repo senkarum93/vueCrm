@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3'
 
-import { createInitialSchema } from './migrations/001-initial-schema.js'
-import { addCardPriority } from './migrations/002-card-priority.js'
+import { createInitialSchema } from './migrations/001-initial-schema'
+import { addCardPriority } from './migrations/002-card-priority'
 
 export interface Migration {
   version: number

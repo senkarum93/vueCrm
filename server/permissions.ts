@@ -1,7 +1,7 @@
-import { canEdit, canManage, type Role } from '@shared/types.js'
+import { canEdit, canManage, type Role } from '@shared/types'
 
-import { fail } from './http/errors.js'
-import type { AppDatabase } from './types.js'
+import { fail } from './http/errors'
+import type { AppDatabase } from './types'
 
 export type AccessLevel = 'read' | 'edit' | 'manage' | 'owner'
 

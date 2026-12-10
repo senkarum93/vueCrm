@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { titleSchema } from '@shared/schemas.js'
-import type { Board, BoardDetail, Card, Column, Label, Member } from '@shared/types.js'
+import { titleSchema } from '@shared/schemas'
+import type { Board, BoardDetail, Card, Column, Label, Member } from '@shared/types'
 
-import type { BoardServiceContext } from '../types.js'
+import type { BoardServiceContext } from '../types'
 
 const boardInput = z.object({ title: titleSchema })
 

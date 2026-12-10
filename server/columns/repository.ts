@@ -1,5 +1,5 @@
-import { fail } from '../http/errors.js'
-import type { AppDatabase } from '../types.js'
+import { fail } from '../http/errors'
+import type { AppDatabase } from '../types'
 
 export function createColumnRepository(db: AppDatabase) {
   function requireColumn(boardId: string, columnId: string) {

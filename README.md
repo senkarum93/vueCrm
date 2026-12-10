@@ -115,7 +115,7 @@ import BaseDropdown from '@/components/ui/BaseDropdown.vue'
 import { useCardActions } from '@/composables/useCardActions'
 ```
 
-Алиасы настроены в `tsconfig.json` и Vite. Vitest наследует конфигурацию Vite, ESLint разрешает импорты через TypeScript-конфигурацию, а сервер запускается через `tsx`, поддерживающий эти пути. В серверных ESM-импортах сохраняется расширение `.js`, например `@shared/types.js`. Настройки VS Code предлагают импорты через алиасы; сортировка отделяет их от внешних пакетов. Файлы `server/tsconfig.json` и `tests/server/tsconfig.json` наследуют серверные настройки: редактор автоматически находит конфиг с именем `tsconfig.json` рядом с открытым файлом.
+Алиасы настроены в `tsconfig.json` и Vite. Vitest наследует конфигурацию Vite, ESLint разрешает импорты через TypeScript-конфигурацию, а сервер запускается через `tsx`, поддерживающий эти пути. TypeScript-модули импортируются без расширений, например `@shared/types`; у Vue-компонентов сохраняется `.vue`. Настройки VS Code предлагают импорты через алиасы; сортировка отделяет их от внешних пакетов. Файлы `server/tsconfig.json` и `tests/server/tsconfig.json` наследуют серверные настройки: редактор автоматически находит конфиг с именем `tsconfig.json` рядом с открытым файлом.
 
 ### Клиентский API
 
@@ -162,7 +162,7 @@ const moved = await moveCard(cardId, { columnId, position })
 
 ESLint проверяет JavaScript, TypeScript, Vue SFC, сервер и тесты. Используются recommended-правила JavaScript, TypeScript и Vue. Prettier отвечает за форматирование; `eslint-config-prettier` отключает конфликтующие правила. Конфигурации EditorConfig и VS Code задают одинаковые отступы, окончания строк и форматирование при сохранении.
 
-Импорты проверяются через `eslint-plugin-import` и TypeScript resolver (включая `.vue` и серверные импорты `.js`, указывающие на `.ts`). Небольшое правило `project/no-unresolved-type-imports` дополнительно проверяет `import type` и `export type`: стандартный `import/no-unresolved` пропускает такие объявления. Это покрывает ошибочный относительный путь к `shared/types` прямо в ESLint.
+Импорты проверяются через `eslint-plugin-import` и TypeScript resolver (включая `.vue` и серверные импорты без расширений). Небольшое правило `project/no-unresolved-type-imports` дополнительно проверяет `import type` и `export type`: стандартный `import/no-unresolved` пропускает такие объявления. Это покрывает ошибочный относительный путь к `shared/types` прямо в ESLint.
 
 `simple-import-sort/imports` автоматически сортирует группы импортов и имена внутри них; `import/first` держит импорты в начале файла, `import/newline-after-import` требует пустую строку перед кодом. Эти правила исправляет ESLint, а не Prettier. При ручном сохранении файла в VS Code запускаются ESLint-исправления и Prettier; встроенный Organize Imports отключён, чтобы два сортировщика не конкурировали.
 

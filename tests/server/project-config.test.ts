@@ -16,7 +16,7 @@ describe('Editor project configuration', () => {
     const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, dirname(configPath))
     expect(parsed.errors).toEqual([])
     expect(parsed.fileNames).toContain(file)
-    const result = ts.resolveModuleName('@shared/schemas.js', file, parsed.options, ts.sys)
+    const result = ts.resolveModuleName('@shared/schemas', file, parsed.options, ts.sys)
     expect(result.resolvedModule?.resolvedFileName).toBe(resolve('shared/schemas.ts'))
   })
 })

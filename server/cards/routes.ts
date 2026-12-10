@@ -1,7 +1,7 @@
 import { Router } from 'express'
 
-import { authenticatedUser, type BoardParams } from '../http/middleware.js'
-import type { CardService } from './service.js'
+import { authenticatedUser, type BoardParams } from '../http/middleware'
+import type { CardService } from './service'
 
 export function createCardRoutes(cards: CardService) {
   const router = Router({ mergeParams: true })

@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { cardPatchSchema, cardSchema } from '@shared/schemas.js'
-import { canEdit } from '@shared/types.js'
+import { cardPatchSchema, cardSchema } from '@shared/schemas'
+import { canEdit } from '@shared/types'
 
-import type { ColumnRepository } from '../columns/repository.js'
-import { fail } from '../http/errors.js'
-import type { BoardServiceContext } from '../types.js'
-import type { CardRepository } from './repository.js'
+import type { ColumnRepository } from '../columns/repository'
+import { fail } from '../http/errors'
+import type { BoardServiceContext } from '../types'
+import type { CardRepository } from './repository'
 
 const createInput = cardSchema.extend({ columnId: z.string().min(1) })
 const moveInput = z.object({

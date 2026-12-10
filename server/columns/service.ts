@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 
 import { z } from 'zod'
 
-import { titleSchema } from '@shared/schemas.js'
+import { titleSchema } from '@shared/schemas'
 
-import type { CardRepository } from '../cards/repository.js'
-import { fail } from '../http/errors.js'
-import type { BoardServiceContext } from '../types.js'
-import type { ColumnRepository } from './repository.js'
+import type { CardRepository } from '../cards/repository'
+import { fail } from '../http/errors'
+import type { BoardServiceContext } from '../types'
+import type { ColumnRepository } from './repository'
 
 const columnInput = z.object({ title: titleSchema })
 const orderInput = z.object({ ids: z.array(z.string().min(1)).max(1000) })

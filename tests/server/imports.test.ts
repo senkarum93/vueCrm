@@ -22,7 +22,7 @@ void columns
     )
   })
 
-  it('resolves Vue SFCs, valid type imports and server .js-to-.ts imports', async () => {
+  it('resolves Vue SFCs, valid type imports and extensionless server imports', async () => {
     const [vue] = await eslint.lintText(
       `<script setup lang="ts">
 import type { Column } from '@shared/types'
@@ -35,7 +35,7 @@ void columns
       { filePath },
     )
     const [server] = await eslint.lintText(
-      "import { openDatabase } from './db/index.js'\n\nvoid openDatabase\n",
+      "import { openDatabase } from './db/index'\n\nvoid openDatabase\n",
       { filePath: resolve('server/__lint_probe__.ts') },
     )
     const importErrors = [...vue.messages, ...server.messages].filter((m) =>

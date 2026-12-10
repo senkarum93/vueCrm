@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { User } from '@shared/types.js'
+import type { User } from '@shared/types'
 
-import type { AppDatabase } from '../types.js'
+import type { AppDatabase } from '../types'
 
 export interface AuthenticatedSession extends User {
   token: string

@@ -1,10 +1,10 @@
 import { type Response, Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
 
-import { authenticatedUser } from '../http/middleware.js'
-import type { BoardEvents } from '../realtime.js'
-import type { AuthService } from './service.js'
-import { sessionCookieName, sessionDuration, type SessionService } from './sessions.js'
+import { authenticatedUser } from '../http/middleware'
+import type { BoardEvents } from '../realtime'
+import type { AuthService } from './service'
+import { sessionCookieName, sessionDuration, type SessionService } from './sessions'
 
 export function createAuthRoutes(
   auth: AuthService,
