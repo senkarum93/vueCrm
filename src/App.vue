@@ -149,15 +149,6 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
                 : 'Восстанавливаем связь'
           }}
         </span>
-        <a
-          class="docs-link"
-          href="https://vuejs.org/guide/introduction.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Документация Vue
-          <ArrowUpRight :size="16" />
-        </a>
         <div class="profile">
           <BaseAvatar>{{ user?.login.slice(0, 2).toUpperCase() }}</BaseAvatar>
           <div class="profile-details">
@@ -326,19 +317,6 @@ onBeforeUnmount(() => window.removeEventListener('session:expired', expired))
 }
 .sidebar-bottom {
   margin-top: 24px;
-}
-.docs-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.docs-link:hover {
-  color: var(--text-primary);
 }
 .profile {
   display: flex;
