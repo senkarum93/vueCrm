@@ -38,7 +38,7 @@ test('registration, validation, login, board settings, labels, filters and card 
 }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  const login = unique('learner')
+  const login = unique('participant')
   await page.goto('/auth')
   await page.getByRole('button', { name: 'Зарегистрироваться', exact: true }).click()
   await page.getByRole('textbox', { name: 'Логин' }).fill(login)
@@ -55,12 +55,12 @@ test('registration, validation, login, board settings, labels, filters and card 
   await page.getByRole('button', { name: 'Войти', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Доски', exact: true })).toBeVisible()
   await createBoard(page, 'Мой проект')
-  await createCard(page, 'Изучить Vue')
+  await createCard(page, 'Согласовать макеты')
   await page.getByRole('button', { name: 'Настройки доски', exact: true }).click()
   await page.getByRole('button', { name: 'Метки', exact: true }).click()
-  await page.getByRole('textbox', { name: 'Новая метка', exact: true }).fill('Обучение')
+  await page.getByRole('textbox', { name: 'Новая метка', exact: true }).fill('Дизайн')
   await page.getByRole('button', { name: 'Создать метку', exact: true }).click()
-  await expect(page.getByRole('dialog').getByText('Обучение', { exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Дизайн', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Колонки', exact: true }).click()
   await page.getByRole('textbox', { name: 'Новая колонка', exact: true }).fill('На проверке')
   await page.getByRole('button', { name: 'Добавить', exact: true }).click()
@@ -68,9 +68,11 @@ test('registration, validation, login, board settings, labels, filters and card 
     page.getByRole('textbox', { name: 'Название колонки На проверке', exact: true }),
   ).toBeVisible()
   await closeModal(page)
-  await page.getByRole('button', { name: 'Открыть карточку: Изучить Vue', exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Открыть карточку: Согласовать макеты', exact: true })
+    .click()
   await page.getByRole('button', { name: 'Редактировать: Метки', exact: true }).click()
-  await page.getByRole('checkbox', { name: 'Обучение', exact: true }).check()
+  await page.getByRole('checkbox', { name: 'Дизайн', exact: true }).check()
   await page.getByRole('button', { name: 'Сохранить', exact: true }).click()
   await page.getByRole('combobox', { name: 'Колонка', exact: true }).click()
   await page.getByRole('option', { name: 'В работе', exact: true }).click()
@@ -81,14 +83,18 @@ test('registration, validation, login, board settings, labels, filters and card 
   await expect(
     page
       .getByRole('region', { name: 'В работе', exact: true })
-      .getByRole('button', { name: 'Открыть карточку: Изучить Vue' }),
+      .getByRole('button', { name: 'Открыть карточку: Согласовать макеты' }),
   ).toBeVisible()
   await page.getByRole('textbox', { name: 'Поиск карточек' }).fill('Не существует')
-  await expect(page.getByRole('button', { name: 'Открыть карточку: Изучить Vue' })).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Открыть карточку: Согласовать макеты' }),
+  ).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole('textbox', { name: 'Поиск карточек' })).toHaveValue('Не существует')
   await page.getByRole('button', { name: 'Сбросить', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Открыть карточку: Изучить Vue' })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Открыть карточку: Согласовать макеты' }),
+  ).toBeVisible()
   await page.screenshot({ path: 'test-results/desktop-board.png', fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: 'test-results/mobile-board.png', fullPage: true })

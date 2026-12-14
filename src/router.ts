@@ -14,7 +14,7 @@ export const router = createRouter({
 })
 router.beforeEach(async (to) => {
   try {
-    await queryClient.ensureQueryData(sessionQuery)
+    await queryClient.query({ ...sessionQuery, staleTime: 'static' })
     if (to.path === '/auth') {
       return '/'
     }

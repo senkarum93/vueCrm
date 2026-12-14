@@ -181,7 +181,7 @@ describe('Filtering and validation', () => {
     {
       id: '1',
       columnId: 'c',
-      title: 'Изучить Vue',
+      title: 'Запустить портал',
       description: '',
       assigneeId: 'u',
       dueDate: '2026-12-07',
@@ -191,7 +191,7 @@ describe('Filtering and validation', () => {
     {
       id: '2',
       columnId: 'c',
-      title: 'Изучить React',
+      title: 'Проверить API',
       description: '',
       assigneeId: null,
       dueDate: '2026-12-06',
@@ -201,7 +201,7 @@ describe('Filtering and validation', () => {
     {
       id: '3',
       columnId: 'c',
-      title: 'Книга',
+      title: 'Отчёт',
       description: '',
       assigneeId: null,
       dueDate: null,
@@ -212,9 +212,11 @@ describe('Filtering and validation', () => {
   const empty = { q: '', assignee: '', label: '', due: '' }
   it('combines search, assignee, label and due-date filters', () => {
     expect(
-      filterCards(cards, { q: 'VUE', assignee: 'u', label: 'l', due: 'today' }, '2026-12-07').map(
-        (c) => c.id,
-      ),
+      filterCards(
+        cards,
+        { q: 'ПОРТАЛ', assignee: 'u', label: 'l', due: 'today' },
+        '2026-12-07',
+      ).map((c) => c.id),
     ).toEqual(['1'])
     expect(filterCards(cards, { ...empty, due: 'overdue' }, '2026-12-07').map((c) => c.id)).toEqual(
       ['2'],
